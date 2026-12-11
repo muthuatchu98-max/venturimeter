@@ -1,0 +1,4513 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Venturimeter Virtual Hydraulics Lab — Civil &amp; Hydraulics Engineering</title>
+  <meta name="description" content="Interactive Civil and Hydraulics Engineering Virtual Laboratory for Flow through Venturimeter: apparatus familiarization, calibration, animated flow simulation, automatic calculations, engineering graphs, viva-voce, CSV export, and printable lab report." />
+  <meta property="og:title" content="Venturimeter Virtual Hydraulics Lab" />
+  <meta property="og:description" content="Interactive Civil and Hydraulics Engineering Virtual Laboratory for Flow through Venturimeter." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-muted: #F1F5F9;
+      --surface-subtle: #E2E8F0;
+      --border: #CBD5E1;
+      --border-light: #E2E8F0;
+      --navy: #0F294A;
+      --navy-hover: #163A66;
+      --cobalt: #1D4ED8;
+      --cobalt-soft: #EFF6FF;
+      --cerulean: #0284C7;
+      --ink: #0F172A;
+      --ink-secondary: #334155;
+      --ink-muted: #64748B;
+      --success: #047857;
+      --success-bg: #ECFDF5;
+      --success-border: #A7F3D0;
+      --warning: #B45309;
+      --warning-bg: #FFFBEB;
+      --warning-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+      --danger-border: #FECACA;
+      --font-sans: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+      --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', ui-monospace, monospace;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      color: var(--navy);
+      line-height: 1.25;
+      text-wrap: balance;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .mono, .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Focus rings */
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 2px;
+    }
+
+    /* App Layout */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .header-brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .header-lab-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .header-experiment-meta {
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .header-experiment-meta strong {
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .student-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .student-field {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .student-field input {
+      border: 1px solid var(--border);
+      background: var(--bg-canvas);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 13px;
+      min-height: 36px;
+      font-family: var(--font-sans);
+    }
+
+    .student-field input.input-name { width: 155px; }
+    .student-field input.input-roll { width: 110px; }
+
+    /* Body Layout: Sidebar + Main */
+    .app-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 272px 1fr;
+      min-height: 0;
+    }
+
+    /* Left Sidebar */
+    .app-sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border-light);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .sidebar-section-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      padding: 0 8px 8px;
+    }
+
+    .step-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .step-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease;
+      min-height: 44px;
+    }
+
+    .step-item:hover:not(:disabled) {
+      background: var(--surface-muted);
+    }
+
+    .step-item.active {
+      background: var(--cobalt-soft);
+      border-color: #BFDBFE;
+    }
+
+    .step-item:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--surface-muted);
+      border: 1px solid var(--border);
+      color: var(--ink-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-item.active .step-num {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .step-item.completed .step-num {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .step-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .step-item.active .step-title {
+      color: var(--navy);
+    }
+
+    .step-status {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .step-item.completed .step-status {
+      color: var(--success);
+      font-weight: 500;
+    }
+
+    .sidebar-summary {
+      border: 1px solid var(--border-light);
+      background: var(--bg-canvas);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sidebar-summary-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    .summary-row strong {
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Workspace */
+    .app-main {
+      padding: 24px 28px 36px;
+      max-width: 1240px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .stage-view {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .stage-view.active {
+      display: flex;
+    }
+
+    .stage-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .stage-kicker {
+      font-size: 13px;
+      color: var(--cobalt);
+      font-weight: 600;
+    }
+
+    .stage-header h1 {
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .stage-lead {
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      max-width: 78ch;
+    }
+
+    /* Cards & Panels (Single-elevation, 1px hairline border) */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .panel-subtitle {
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    /* Grid utilities */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .apparatus-split {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .sim-split {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-muted);
+      border-color: #94A3B8;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+
+    .btn-accent {
+      background: var(--cobalt);
+      border-color: var(--cobalt);
+      color: #FFFFFF;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #1E40AF;
+      border-color: #1E40AF;
+    }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .btn-success:hover:not(:disabled) {
+      background: #065F46;
+      border-color: #065F46;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #991B1B;
+      border-color: #991B1B;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 5px 12px;
+      font-size: 12.5px;
+    }
+
+    /* Alerts & Status Banners (Text + Icon, never hue-only) */
+    .status-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--surface-muted);
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .status-box.nominal {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .status-box.warning {
+      background: var(--warning-bg);
+      border-color: var(--warning-border);
+      color: var(--warning);
+    }
+
+    .status-box.error {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .status-glyph {
+      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1.4;
+    }
+
+    /* Theory & Formulas */
+    .theory-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 14px;
+    }
+
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .formula-block {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .formula-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .formula-math {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      color: var(--cobalt);
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+    }
+
+    .formula-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Interactive Apparatus SVG */
+    .svg-stage {
+      background: #FBFDFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .svg-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .apparatus-part {
+      cursor: pointer;
+      transition: opacity 150ms ease, filter 150ms ease;
+    }
+
+    .apparatus-part:hover {
+      opacity: 0.88;
+    }
+
+    .apparatus-part.selected .part-highlight {
+      stroke: #1D4ED8 !important;
+      stroke-width: 3px !important;
+      filter: drop-shadow(0 0 4px rgba(29, 78, 216, 0.35));
+    }
+
+    .part-chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .part-chip {
+      min-height: 34px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .part-chip:hover {
+      background: var(--surface-muted);
+    }
+
+    .part-chip.selected {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    .part-chip.inspected:not(.selected) {
+      border-color: var(--success-border);
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .inspector-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .inspector-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .inspector-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .inspector-value {
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    /* Setup & Calibration Inputs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-unit {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .field-input, .field-select {
+      min-height: 40px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 14px;
+      width: 100%;
+    }
+
+    .field-select {
+      font-family: var(--font-sans);
+    }
+
+    .field-input.invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .field-hint.error {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .derived-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .metric-tile {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .metric-unit {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 4px;
+    }
+
+    .calibration-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cal-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      flex-wrap: wrap;
+    }
+
+    .cal-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .cal-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .cal-desc {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Simulation Stage & Control Deck */
+    .canvas-frame {
+      position: relative;
+      background: #FBFDFF;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .canvas-frame canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .control-deck {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-group {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--cobalt);
+      min-height: 36px;
+      cursor: pointer;
+    }
+
+    .live-readout-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-muted);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      min-height: 30px;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      background: var(--surface);
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: right;
+      border-bottom: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      text-align: center;
+    }
+
+    th.text-left, td.text-left {
+      text-align: left;
+    }
+
+    thead th {
+      background: var(--surface-muted);
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    tbody td {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    tbody td.text-left {
+      font-family: var(--font-sans);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.row-warning {
+      background: var(--warning-bg);
+    }
+
+    /* Step-by-step Calculation cards */
+    .calc-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .calc-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .calc-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .calc-line {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      word-break: break-word;
+    }
+
+    .calc-result {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--cobalt);
+      padding-top: 4px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Chart Canvas */
+    .chart-wrapper {
+      position: relative;
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 12px;
+    }
+
+    .chart-wrapper canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      cursor: crosshair;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--navy);
+      color: #FFFFFF;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.45;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+      display: none;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    /* Viva Voce */
+    .viva-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .viva-card {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .viva-question {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .viva-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+
+    .viva-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 13.5px;
+      min-height: 42px;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+
+    .viva-option:hover {
+      background: var(--surface-muted);
+    }
+
+    .viva-option input {
+      accent-color: var(--cobalt);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .viva-option.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      font-weight: 600;
+    }
+
+    .viva-option.incorrect {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Academic Lab Report */
+    .report-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .report-title-block {
+      border-bottom: 2px solid var(--navy);
+      padding-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .report-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-light);
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+    }
+
+    .report-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .report-section h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--navy);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .report-section p, .report-section li {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .report-section ul, .report-section ol {
+      margin: 0;
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Bottom Navigation */
+    .app-footer {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-top: 1px solid var(--border-light);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-progress {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      justify-content: center;
+      min-width: 220px;
+    }
+
+    .progress-track {
+      width: 180px;
+      height: 8px;
+      background: var(--surface-muted);
+      border-radius: 99px;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--cobalt);
+      transition: width 200ms ease;
+    }
+
+    .progress-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .inline-confirm {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .app-body {
+        grid-template-columns: 1fr;
+      }
+      .app-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding: 12px 16px;
+      }
+      .step-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+      .step-item {
+        min-width: 170px;
+        flex: 0 0 auto;
+      }
+      .sidebar-summary {
+        display: none;
+      }
+      .apparatus-split,
+      .sim-split,
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-header {
+        padding: 12px 16px;
+      }
+      .app-main {
+        padding: 16px 14px 28px;
+      }
+      .report-sheet {
+        padding: 18px 16px;
+      }
+      .app-footer {
+        position: static;
+        padding: 12px 14px;
+      }
+      .footer-progress {
+        order: -1;
+        width: 100%;
+        justify-content: space-between;
+      }
+      .student-field input.input-name { width: 130px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+
+    /* Print Stylesheet for Academic Lab Report */
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #000000 !important;
+        font-size: 11.5pt;
+      }
+      .app-header,
+      .app-sidebar,
+      .app-footer,
+      .no-print,
+      #step-1, #step-2, #step-3, #step-4,
+      #viva-panel,
+      .stage-header {
+        display: none !important;
+      }
+      .app-body {
+        display: block !important;
+      }
+      .app-main {
+        padding: 0 !important;
+        max-width: none !important;
+      }
+      #step-5 {
+        display: block !important;
+      }
+      .report-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+      }
+      .table-wrap {
+        overflow: visible !important;
+        border: 1px solid #94A3B8 !important;
+      }
+      table {
+        font-size: 9pt !important;
+      }
+      th, td {
+        padding: 5px 6px !important;
+      }
+      .report-section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-brand">
+        <div class="header-lab-title">Civil &amp; Hydraulics Engineering Virtual Laboratory</div>
+        <div class="header-experiment-meta">
+          <span>Experiment: <strong>Flow through Venturimeter (Calibration &amp; C<sub>d</sub>)</strong></span>
+          <span aria-hidden="true">·</span>
+          <span>Fluid Mechanics Lab</span>
+          <span aria-hidden="true">·</span>
+          <span>SI Units (g = 9.81 m/s²)</span>
+        </div>
+      </div>
+
+      <div class="student-bar" aria-label="Student Information">
+        <label class="student-field">
+          <span>Student:</span>
+          <input type="text" id="student-name" class="input-name" placeholder="Full Name" value="A. Sharma" />
+        </label>
+        <label class="student-field">
+          <span>Roll No.:</span>
+          <input type="text" id="student-roll" class="input-roll" placeholder="CE-2026-04" value="CE-24018" />
+        </label>
+        <label class="student-field">
+          <span>Batch:</span>
+          <input type="text" id="student-batch" class="input-roll" placeholder="Lab B1" value="Batch B1" />
+        </label>
+      </div>
+    </header>
+
+    <!-- Body: Sidebar + Workspace -->
+    <div class="app-body">
+      <aside class="app-sidebar" aria-label="Experiment Steps">
+        <div>
+          <div class="sidebar-section-label">Guided Lab Workflow</div>
+          <nav class="step-nav" id="step-nav">
+            <button type="button" class="step-item active" data-step="1" id="nav-step-1">
+              <span class="step-num">1</span>
+              <span class="step-text">
+                <span class="step-title">Aim and Apparatus</span>
+                <span class="step-status" id="status-step-1">In progress</span>
+              </span>
+            </button>
+            <button type="button" class="step-item" data-step="2" id="nav-step-2" disabled>
+              <span class="step-num">2</span>
+              <span class="step-text">
+                <span class="step-title">Experimental Setup</span>
+                <span class="step-status" id="status-step-2">Locked</span>
+              </span>
+            </button>
+            <button type="button" class="step-item" data-step="3" id="nav-step-3" disabled>
+              <span class="step-num">3</span>
+              <span class="step-text">
+                <span class="step-title">Experiment &amp; Trials</span>
+                <span class="step-status" id="status-step-3">Locked</span>
+              </span>
+            </button>
+            <button type="button" class="step-item" data-step="4" id="nav-step-4" disabled>
+              <span class="step-num">4</span>
+              <span class="step-text">
+                <span class="step-title">Calculations &amp; Graphs</span>
+                <span class="step-status" id="status-step-4">Locked</span>
+              </span>
+            </button>
+            <button type="button" class="step-item" data-step="5" id="nav-step-5" disabled>
+              <span class="step-num">5</span>
+              <span class="step-text">
+                <span class="step-title">Result and Viva</span>
+                <span class="step-status" id="status-step-5">Locked</span>
+              </span>
+            </button>
+          </nav>
+        </div>
+
+        <div class="sidebar-summary" aria-label="Session Telemetry">
+          <div class="sidebar-summary-title">Session Summary</div>
+          <div class="summary-row">
+            <span>Apparatus inspected</span>
+            <strong id="side-inspected">0 / 7</strong>
+          </div>
+          <div class="summary-row">
+            <span>Calibration</span>
+            <strong id="side-cal">Pending</strong>
+          </div>
+          <div class="summary-row">
+            <span>Trials recorded</span>
+            <strong id="side-trials">0 / 5</strong>
+          </div>
+          <div class="summary-row">
+            <span>Mean C<sub>d</sub></span>
+            <strong id="side-cd">—</strong>
+          </div>
+          <div class="summary-row">
+            <span>Viva-voce</span>
+            <strong id="side-viva">—</strong>
+          </div>
+        </div>
+      </aside>
+
+      <main class="app-main">
+        <!-- ================= STEP 1: AIM, THEORY & APPARATUS ================= -->
+        <section id="step-1" class="stage-view active" aria-labelledby="step1-heading">
+          <div class="stage-header">
+            <span class="stage-kicker">Step 1 of 5 · Theoretical Foundation &amp; Familiarization</span>
+            <h1 id="step1-heading">Flow through Venturimeter: Aim, Theory &amp; Apparatus</h1>
+            <p class="stage-lead">
+              Study the governing fluid mechanics principles and inspect all seven components of the hydraulic bench before proceeding to apparatus calibration.
+            </p>
+          </div>
+
+          <div class="grid-2">
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Aim &amp; Engineering Principles</h2>
+              </div>
+              <p style="font-size: 14px; color: var(--ink-secondary); margin-bottom: 12px;">
+                <strong>Aim:</strong> To calibrate a given horizontal Venturimeter and determine its <strong>Coefficient of Discharge (C<sub>d</sub>)</strong> experimentally across varying flow rates, and verify the linear relationship between actual discharge (Q<sub>act</sub>) and square root of differential head (√H).
+              </p>
+              <ul class="theory-list">
+                <li><strong>Continuity Equation:</strong> For steady incompressible flow, volumetric flow rate remains constant across sections: Q = A₁V₁ = A₂V₂.</li>
+                <li><strong>Bernoulli's Energy Principle:</strong> Neglecting losses along a horizontal streamline, total energy head remains constant: P₁/(ρg) + V₁²/(2g) = P₂/(ρg) + V₂²/(2g).</li>
+                <li><strong>Venturi Effect:</strong> Constriction at the throat reduces cross-sectional area (A₂ &lt; A₁), accelerating velocity (V₂ &gt; V₁) and creating a measurable static pressure drop (P₁ &gt; P₂).</li>
+                <li><strong>Flow Regime &amp; Boundary Layer:</strong> A gentle 5°–7° divergent cone minimizes flow separation and irreversible eddy losses, yielding high C<sub>d</sub> (typically 0.94–0.99).</li>
+              </ul>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <h2 class="panel-title">Standard SI Units &amp; Governing Formulas</h2>
+              </div>
+              <div class="formula-grid">
+                <div class="formula-block">
+                  <div class="formula-name">Differential Piezometric Head (H)</div>
+                  <div class="formula-math">H = x · [ (ρₘ / ρ_w) − 1 ]</div>
+                  <div class="formula-desc">x: manometer deflection (m), ρₘ: manometric fluid density (kg/m³), ρ_w: water density (kg/m³), H in m of water.</div>
+                </div>
+                <div class="formula-block">
+                  <div class="formula-name">Theoretical Discharge (Q_th)</div>
+                  <div class="formula-math">Q_th = [ A₁·A₂ / √(A₁² − A₂²) ] · √(2gH)</div>
+                  <div class="formula-desc">A₁, A₂: inlet &amp; throat areas (m²), g = 9.81 m/s², Q_th in m³/s.</div>
+                </div>
+                <div class="formula-block">
+                  <div class="formula-name">Actual Discharge (Q_act)</div>
+                  <div class="formula-math">Q_act = (A_t · h) / t</div>
+                  <div class="formula-desc">A_t: measuring tank plan area (m²), h: water rise (m), t: collection time (s).</div>
+                </div>
+                <div class="formula-block">
+                  <div class="formula-name">Coefficient of Discharge &amp; Reynolds No.</div>
+                  <div class="formula-math">C_d = Q_act / Q_th  |  Re₁ = (V₁ · d₁) / ν</div>
+                  <div class="formula-desc">C_d is dimensionless; ν is kinematic viscosity (m²/s). Turbulent pipe flow: Re &gt; 4000.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Apparatus Familiarization -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Interactive Venturimeter Apparatus Diagram</h2>
+                <p class="panel-subtitle">Click on each component in the diagram (or select below) to inspect its function and working principle.</p>
+              </div>
+              <div id="familiarization-progress" class="mono" style="font-size: 13px; font-weight: 700; color: var(--navy);">
+                0 / 7 Components Inspected
+              </div>
+            </div>
+
+            <div class="apparatus-split">
+              <div class="svg-stage">
+                <svg id="apparatus-svg" viewBox="0 0 820 420" role="img" aria-label="Labelled diagram of Venturimeter hydraulic test rig">
+                  <defs>
+                    <linearGradient id="waterGrad" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72" />
+                      <stop offset="100%" stop-color="#0284C7" stop-opacity="0.88" />
+                    </linearGradient>
+                    <linearGradient id="pipeMetal" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#E2E8F0" />
+                      <stop offset="50%" stop-color="#F8FAFC" />
+                      <stop offset="100%" stop-color="#CBD5E1" />
+                    </linearGradient>
+                    <marker id="flowArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                      <path d="M 0 1 L 8 5 L 0 9 z" fill="#0F294A" />
+                    </marker>
+                  </defs>
+
+                  <!-- Base Bench Frame -->
+                  <rect x="20" y="368" width="780" height="14" rx="3" fill="#CBD5E1" stroke="#64748B" stroke-width="1.5" />
+                  <line x1="70" y1="382" x2="70" y2="408" stroke="#64748B" stroke-width="6" />
+                  <line x1="420" y1="382" x2="420" y2="408" stroke="#64748B" stroke-width="6" />
+                  <line x1="750" y1="382" x2="750" y2="408" stroke="#64748B" stroke-width="6" />
+
+                  <!-- 1. Sump Tank & Centrifugal Pump -->
+                  <g class="apparatus-part" data-part="pump" tabindex="0" role="button" aria-label="Supply Pump and Sump Tank">
+                    <rect class="part-highlight" x="34" y="275" width="128" height="92" rx="4" fill="#EFF6FF" stroke="#334155" stroke-width="2" />
+                    <rect x="36" y="308" width="124" height="57" fill="url(#waterGrad)" />
+                    <circle class="part-highlight" cx="98" cy="222" r="24" fill="#E2E8F0" stroke="#1E293B" stroke-width="2" />
+                    <circle cx="98" cy="222" r="11" fill="#0F294A" />
+                    <!-- Suction & Delivery vertical pipe -->
+                    <rect x="92" y="246" width="12" height="68" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                    <path d="M 98 198 L 98 118 L 155 118" fill="none" stroke="#334155" stroke-width="20" stroke-linejoin="round" />
+                    <path d="M 98 198 L 98 118 L 155 118" fill="none" stroke="#38BDF8" stroke-width="13" stroke-linejoin="round" />
+                    <text x="98" y="344" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">1. Sump &amp; Pump</text>
+                  </g>
+
+                  <!-- 2. Inlet Control Valve -->
+                  <g class="apparatus-part" data-part="valve" tabindex="0" role="button" aria-label="Inlet Control Valve">
+                    <rect x="155" y="106" width="56" height="24" fill="url(#pipeMetal)" stroke="#334155" stroke-width="1.8" />
+                    <rect class="part-highlight" x="172" y="92" width="22" height="52" rx="3" fill="#F8FAFC" stroke="#1E293B" stroke-width="2" />
+                    <line x1="183" y1="68" x2="183" y2="92" stroke="#1E293B" stroke-width="3" />
+                    <ellipse class="part-highlight" cx="183" cy="66" rx="22" ry="6" fill="#DC2626" stroke="#7F1D1D" stroke-width="1.8" />
+                    <text x="183" y="50" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">2. Control Valve</text>
+                  </g>
+
+                  <!-- Inlet Pipe Section (non-clickable connector + tap 1) -->
+                  <rect x="211" y="103" width="69" height="30" fill="url(#waterGrad)" stroke="#334155" stroke-width="1.8" />
+                  <line x1="226" y1="118" x2="264" y2="118" stroke="#0F294A" stroke-width="1.5" marker-end="url(#flowArrow)" />
+                  <text x="245" y="94" text-anchor="middle" font-size="10.5" fill="#334155">Inlet (d₁)</text>
+
+                  <!-- 3. Convergent Cone -->
+                  <g class="apparatus-part" data-part="convergent" tabindex="0" role="button" aria-label="Convergent Cone">
+                    <polygon class="part-highlight" points="280,103 348,111 348,125 280,133" fill="url(#waterGrad)" stroke="#1E293B" stroke-width="2" />
+                    <text x="314" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">3. Convergent</text>
+                    <text x="314" y="150" text-anchor="middle" font-size="10" fill="#475569">20°–22°</text>
+                  </g>
+
+                  <!-- 4. Venturi Throat -->
+                  <g class="apparatus-part" data-part="throat" tabindex="0" role="button" aria-label="Venturi Throat">
+                    <rect class="part-highlight" x="348" y="111" width="38" height="14" fill="#0EA5E9" stroke="#1E293B" stroke-width="2" />
+                    <text x="367" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">4. Throat (d₂)</text>
+                  </g>
+
+                  <!-- 5. Divergent Cone (Diffuser) -->
+                  <g class="apparatus-part" data-part="divergent" tabindex="0" role="button" aria-label="Divergent Cone">
+                    <polygon class="part-highlight" points="386,111 520,103 520,133 386,125" fill="url(#waterGrad)" stroke="#1E293B" stroke-width="2" />
+                    <text x="455" y="88" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">5. Divergent Diffuser</text>
+                    <text x="455" y="150" text-anchor="middle" font-size="10" fill="#475569">5°–7°</text>
+                  </g>
+
+                  <!-- Outlet Pipe to Measuring Tank -->
+                  <path d="M 520 118 L 620 118 L 620 175" fill="none" stroke="#334155" stroke-width="22" stroke-linejoin="round" />
+                  <path d="M 520 118 L 620 118 L 620 175" fill="none" stroke="#38BDF8" stroke-width="15" stroke-linejoin="round" />
+                  <line x1="540" y1="118" x2="585" y2="118" stroke="#0F294A" stroke-width="1.5" marker-end="url(#flowArrow)" />
+
+                  <!-- 6. U-Tube Differential Manometer -->
+                  <g class="apparatus-part" data-part="manometer" tabindex="0" role="button" aria-label="U-Tube Differential Manometer">
+                    <!-- Tap tubes -->
+                    <polyline points="265,133 265,205 292,205" fill="none" stroke="#0284C7" stroke-width="3" />
+                    <polyline points="367,125 367,185 338,185" fill="none" stroke="#0284C7" stroke-width="3" />
+                    <!-- Manometer Board -->
+                    <rect class="part-highlight" x="275" y="188" width="80" height="162" rx="4" fill="#FFFFFF" stroke="#334155" stroke-width="2" />
+                    <!-- Scale ticks -->
+                    <line x1="315" y1="202" x2="315" y2="332" stroke="#94A3B8" stroke-width="1" stroke-dasharray="3,3" />
+                    <!-- U-tube glass -->
+                    <path d="M 294 202 L 294 328 A 21 21 0 0 0 336 328 L 336 202" fill="none" stroke="#64748B" stroke-width="9" stroke-linecap="round" />
+                    <path d="M 294 202 L 294 328 A 21 21 0 0 0 336 328 L 336 202" fill="none" stroke="#E0F2FE" stroke-width="5" stroke-linecap="round" />
+                    <!-- Mercury column -->
+                    <path d="M 294 282 L 294 328 A 21 21 0 0 0 336 328 L 336 238" fill="none" stroke="#475569" stroke-width="5.5" />
+                    <text x="315" y="362" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">6. U-Tube Manometer</text>
+                  </g>
+
+                  <!-- 7. Measuring Tank & Piezometer -->
+                  <g class="apparatus-part" data-part="tank" tabindex="0" role="button" aria-label="Measuring Tank and Piezometer Gauge">
+                    <!-- Diverter spout -->
+                    <polygon points="602,175 638,175 648,195 612,195" fill="#94A3B8" stroke="#334155" stroke-width="1.5" />
+                    <!-- Tank body -->
+                    <rect class="part-highlight" x="572" y="210" width="180" height="156" rx="4" fill="#F8FAFC" stroke="#1E293B" stroke-width="2" />
+                    <rect x="574" y="282" width="176" height="82" fill="url(#waterGrad)" />
+                    <!-- Piezometer gauge glass -->
+                    <rect x="760" y="220" width="12" height="140" rx="2" fill="#FFFFFF" stroke="#334155" stroke-width="1.5" />
+                    <rect x="762" y="282" width="8" height="76" fill="#0284C7" />
+                    <!-- Drain valve -->
+                    <rect x="546" y="346" width="26" height="10" fill="#64748B" stroke="#1E293B" stroke-width="1.2" />
+                    <text x="662" y="246" text-anchor="middle" font-size="11" font-weight="700" fill="#0F172A">7. Measuring Tank</text>
+                    <text x="662" y="261" text-anchor="middle" font-size="10" fill="#475569">Piezometer &amp; Drain</text>
+                  </g>
+                </svg>
+
+                <div class="part-chip-bar" id="part-chip-bar" aria-label="Apparatus component selector"></div>
+              </div>
+
+              <!-- Component Inspector Card -->
+              <div class="inspector-card" id="inspector-card">
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+                    <span class="inspector-label">Selected Component</span>
+                    <span id="inspector-badge" style="font-size: 12px; font-weight: 600; color: var(--ink-muted);">Click a part</span>
+                  </div>
+                  <h3 id="inspector-name" style="font-size: 18px; color: var(--navy);">Select an apparatus component</h3>
+
+                  <div class="inspector-field">
+                    <span class="inspector-label">Function</span>
+                    <p class="inspector-value" id="inspector-function">Click any numbered component in the Venturimeter diagram or the buttons below the diagram to inspect its engineering role.</p>
+                  </div>
+                  <div class="inspector-field">
+                    <span class="inspector-label">Working Principle</span>
+                    <p class="inspector-value" id="inspector-principle">—</p>
+                  </div>
+                  <div class="inspector-field">
+                    <span class="inspector-label">Importance in Experiment</span>
+                    <p class="inspector-value" id="inspector-importance">—</p>
+                  </div>
+                </div>
+
+                <div id="step1-status-banner" class="status-box warning">
+                  <span class="status-glyph">▲</span>
+                  <span>Inspect all 7 apparatus components to unlock Step 2 (Experimental Setup).</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STEP 2: EXPERIMENTAL SETUP & CALIBRATION ================= -->
+        <section id="step-2" class="stage-view" aria-labelledby="step2-heading">
+          <div class="stage-header">
+            <span class="stage-kicker">Step 2 of 5 · Parameter Configuration &amp; Zero Calibration</span>
+            <h1 id="step2-heading">Experimental Setup &amp; Initial Calibration</h1>
+            <p class="stage-lead">
+              Configure the Venturimeter geometry, fluid properties, and measuring tank dimensions. Complete all mandatory calibration checks before starting the test bench.
+            </p>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Apparatus &amp; Fluid Parameters (SI Units)</h2>
+                <p class="panel-subtitle">All physical limits are validated automatically to prevent impossible geometries or manometer errors.</p>
+              </div>
+              <button type="button" class="btn btn-sm" id="btn-reset-setup">Reset Defaults</button>
+            </div>
+
+            <div class="form-grid">
+              <div class="field-group">
+                <label class="field-label" for="cfg-d1">
+                  <span>Inlet Pipe Diameter (d₁)</span>
+                  <span class="field-unit">mm</span>
+                </label>
+                <input type="number" id="cfg-d1" class="field-input" min="25" max="100" step="1" value="50" />
+                <span class="field-hint" id="hint-d1">Valid: 25 – 100 mm (Default: 50 mm)</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-d2">
+                  <span>Venturi Throat Diameter (d₂)</span>
+                  <span class="field-unit">mm</span>
+                </label>
+                <input type="number" id="cfg-d2" class="field-input" min="10" max="75" step="1" value="25" />
+                <span class="field-hint" id="hint-d2">Ratio β = d₂/d₁ must be 0.30 – 0.75</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-temp">
+                  <span>Water Temperature (T)</span>
+                  <span class="field-unit">°C</span>
+                </label>
+                <input type="number" id="cfg-temp" class="field-input" min="5" max="45" step="1" value="20" />
+                <span class="field-hint" id="hint-temp">Valid: 5 – 45 °C (updates ρ_w &amp; ν)</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-mano-fluid">
+                  <span>Manometric Fluid</span>
+                  <span class="field-unit">ρₘ</span>
+                </label>
+                <select id="cfg-mano-fluid" class="field-select">
+                  <option value="13600">Mercury (Hg) — 13,600 kg/m³</option>
+                  <option value="1590">Carbon Tetrachloride (CCl₄) — 1,590 kg/m³</option>
+                  <option value="custom">Custom Heavy Gauge Fluid</option>
+                </select>
+                <span class="field-hint">Must be denser than water (ρₘ &gt; ρ_w)</span>
+              </div>
+
+              <div class="field-group" id="custom-rhom-group" style="display: none;">
+                <label class="field-label" for="cfg-rhom">
+                  <span>Custom Manometer Density (ρₘ)</span>
+                  <span class="field-unit">kg/m³</span>
+                </label>
+                <input type="number" id="cfg-rhom" class="field-input" min="1200" max="14000" step="10" value="13600" />
+                <span class="field-hint" id="hint-rhom">Valid: 1,200 – 14,000 kg/m³</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-head">
+                  <span>Pump Supply Head (H_supply)</span>
+                  <span class="field-unit">m of H₂O</span>
+                </label>
+                <input type="number" id="cfg-head" class="field-input" min="1.5" max="8.5" step="0.1" value="4.5" />
+                <span class="field-hint" id="hint-head">Valid: 1.5 – 8.5 m</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-tank-l">
+                  <span>Measuring Tank Length (L_t)</span>
+                  <span class="field-unit">m</span>
+                </label>
+                <input type="number" id="cfg-tank-l" class="field-input" min="0.30" max="1.20" step="0.05" value="0.50" />
+                <span class="field-hint" id="hint-tank-l">Valid: 0.30 – 1.20 m</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-tank-w">
+                  <span>Measuring Tank Width (W_t)</span>
+                  <span class="field-unit">m</span>
+                </label>
+                <input type="number" id="cfg-tank-w" class="field-input" min="0.30" max="1.20" step="0.05" value="0.50" />
+                <span class="field-hint" id="hint-tank-w">Valid: 0.30 – 1.20 m</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-target-h">
+                  <span>Target Collection Rise (h_t)</span>
+                  <span class="field-unit">m</span>
+                </label>
+                <input type="number" id="cfg-target-h" class="field-input" min="0.05" max="0.25" step="0.01" value="0.10" />
+                <span class="field-hint" id="hint-target-h">Valid: 0.05 – 0.25 m (10 cm standard)</span>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="cfg-r0">
+                  <span>Manometer Zero Datum (R₀)</span>
+                  <span class="field-unit">mm</span>
+                </label>
+                <input type="number" id="cfg-r0" class="field-input" min="120" max="250" step="5" value="180" />
+                <span class="field-hint" id="hint-r0">Initial balanced level: 120 – 250 mm</span>
+              </div>
+            </div>
+
+            <!-- Derived Apparatus & Fluid Properties -->
+            <div class="derived-strip" aria-label="Derived fluid and geometry properties">
+              <div class="metric-tile">
+                <span class="metric-label">Inlet Area (A₁)</span>
+                <span class="metric-value" id="drv-a1">1.9635e-3<span class="metric-unit">m²</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Throat Area (A₂)</span>
+                <span class="metric-value" id="drv-a2">4.9087e-4<span class="metric-unit">m²</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Diameter Ratio (β)</span>
+                <span class="metric-value" id="drv-beta">0.500<span class="metric-unit">—</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Venturi Constant (K)</span>
+                <span class="metric-value" id="drv-k">5.068e-4<span class="metric-unit">m²</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Water Density (ρ_w)</span>
+                <span class="metric-value" id="drv-rhow">998.2<span class="metric-unit">kg/m³</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Kinematic Viscosity (ν)</span>
+                <span class="metric-value" id="drv-nu">1.004e-6<span class="metric-unit">m²/s</span></span>
+              </div>
+              <div class="metric-tile">
+                <span class="metric-label">Tank Area (A_t)</span>
+                <span class="metric-value" id="drv-at">0.2500<span class="metric-unit">m²</span></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Calibration Checklist -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Pre-Run Calibration Checks</h2>
+                <p class="panel-subtitle">Complete all physical calibration steps before energizing the supply pump.</p>
+              </div>
+              <span id="cal-overall-label" class="mono" style="font-size: 13px; font-weight: 700; color: var(--warning);">▲ Calibration Incomplete</span>
+            </div>
+
+            <div class="calibration-list">
+              <div class="cal-row">
+                <div class="cal-info">
+                  <span class="cal-title">1. Geometry &amp; Fluid Validity Check</span>
+                  <span class="cal-desc" id="cal-geom-desc">Verifies 0.30 ≤ d₂/d₁ ≤ 0.75, ρₘ &gt; ρ_w, and valid tank/head bounds.</span>
+                </div>
+                <span id="cal-geom-status" class="mono" style="font-size: 13px; font-weight: 700; color: var(--success);">✓ Validated</span>
+              </div>
+
+              <div class="cal-row">
+                <div class="cal-info">
+                  <span class="cal-title">2. Bleed Air Bubbles &amp; Zero U-Tube Manometer</span>
+                  <span class="cal-desc" id="cal-mano-desc">Opens air-release cocks to verify equal limbs (h₁ = h₂ = R₀) under zero flow.</span>
+                </div>
+                <button type="button" class="btn btn-accent btn-sm" id="btn-cal-mano">Bleed &amp; Zero Manometer</button>
+              </div>
+
+              <div class="cal-row">
+                <div class="cal-info">
+                  <span class="cal-title">3. Close Control Valve &amp; Seal Measuring Tank Drain</span>
+                  <span class="cal-desc" id="cal-tank-desc">Sets initial valve opening to 0% and closes tank drain valve at 0.000 m datum.</span>
+                </div>
+                <button type="button" class="btn btn-accent btn-sm" id="btn-cal-tank">Seal Tank &amp; Zero Valve</button>
+              </div>
+            </div>
+
+            <div id="step2-status-banner" class="status-box warning" style="margin-top: 14px;">
+              <span class="status-glyph">▲</span>
+              <span>Complete the manometer bleed and tank seal checks above to enable Start Experiment.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STEP 3: GUIDED EXPERIMENTAL PROCEDURE & TRIALS ================= -->
+        <section id="step-3" class="stage-view" aria-labelledby="step3-heading">
+          <div class="stage-header">
+            <span class="stage-kicker">Step 3 of 5 · Interactive Hydraulic Bench Simulation</span>
+            <h1 id="step3-heading">Experimental Procedure &amp; Trial Recording</h1>
+            <p class="stage-lead">
+              Perform 3 to 5 distinct trials at different valve openings (e.g., 25%, 45%, 65%, 80%, 95%). Start the pump, adjust the control valve, observe steady manometer deflection, collect water in the measuring tank, and record each trial.
+            </p>
+          </div>
+
+          <div class="sim-split">
+            <!-- Left: Live Animated Canvas Apparatus -->
+            <div class="panel" style="padding: 16px;">
+              <div class="panel-header" style="margin-bottom: 10px;">
+                <div>
+                  <h2 class="panel-title">Live Hydraulic Apparatus</h2>
+                  <p class="panel-subtitle" id="sim-bench-subtitle">Inlet d₁ = 50 mm · Throat d₂ = 25 mm · Mercury Manometer</p>
+                </div>
+                <div class="segmented" role="group" aria-label="Simulation speed">
+                  <button type="button" class="speed-btn active" data-speed="1">1× Real</button>
+                  <button type="button" class="speed-btn" data-speed="2">2×</button>
+                  <button type="button" class="speed-btn" data-speed="5">5×</button>
+                </div>
+              </div>
+
+              <div class="canvas-frame">
+                <canvas id="sim-canvas" width="760" height="470" aria-label="Animated Venturimeter simulation canvas"></canvas>
+              </div>
+
+              <div id="sim-warning-banner" class="status-box warning" style="margin-top: 12px; display: none;">
+                <span class="status-glyph">▲</span>
+                <span id="sim-warning-text"></span>
+              </div>
+            </div>
+
+            <!-- Right: Control & Telemetry Deck -->
+            <div class="control-deck">
+              <div class="control-group">
+                <div class="control-group-title">
+                  <span>1. Pump &amp; Control Valve</span>
+                  <span id="sim-pump-label" class="mono" style="font-size: 12px; color: var(--ink-muted);">● Pump OFF</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-primary" id="btn-pump-toggle" style="flex: 1;">Start Pump</button>
+                  <button type="button" class="btn" id="btn-dye-toggle">Inject Dye: OFF</button>
+                </div>
+
+                <div class="slider-row" style="margin-top: 4px;">
+                  <div class="field-label">
+                    <span>Control Valve Opening</span>
+                    <span class="mono" id="sim-valve-readout" style="color: var(--cobalt);">0 % (Closed)</span>
+                  </div>
+                  <div class="slider-controls">
+                    <button type="button" class="btn btn-sm" id="btn-valve-dec" aria-label="Decrease valve opening by 5 percent">−5%</button>
+                    <input type="range" id="sim-valve-slider" min="0" max="100" step="1" value="0" />
+                    <button type="button" class="btn btn-sm" id="btn-valve-inc" aria-label="Increase valve opening by 5 percent">+5%</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-title">
+                  <span>2. Live Manometer &amp; Flow State</span>
+                  <span id="sim-regime-label" class="mono" style="font-size: 12px; color: var(--ink-muted);">Static</span>
+                </div>
+                <div class="live-readout-grid">
+                  <div class="metric-tile">
+                    <span class="metric-label">Left Limb (h₁)</span>
+                    <span class="metric-value" id="live-h1">180.0<span class="metric-unit">mm</span></span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-label">Right Limb (h₂)</span>
+                    <span class="metric-value" id="live-h2">180.0<span class="metric-unit">mm</span></span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-label">Deflection (x = h₂ − h₁)</span>
+                    <span class="metric-value" id="live-x">0.0<span class="metric-unit">mm</span></span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-label">Inlet Reynolds (Re₁)</span>
+                    <span class="metric-value" id="live-re">0<span class="metric-unit">—</span></span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-title">
+                  <span>3. Measuring Tank &amp; Stopwatch</span>
+                  <span id="live-tank-target" class="mono" style="font-size: 12px; color: var(--ink-muted);">Target: 0.100 m</span>
+                </div>
+                <div class="live-readout-grid">
+                  <div class="metric-tile">
+                    <span class="metric-label">Water Rise (h)</span>
+                    <span class="metric-value" id="live-rise">0.000<span class="metric-unit">m</span></span>
+                  </div>
+                  <div class="metric-tile">
+                    <span class="metric-label">Stopwatch Time (t)</span>
+                    <span class="metric-value" id="live-time">0.00<span class="metric-unit">s</span></span>
+                  </div>
+                </div>
+                <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-secondary); cursor: pointer;">
+                  <input type="checkbox" id="chk-autostop" checked style="width: 16px; height: 16px; accent-color: var(--cobalt);" />
+                  <span>Auto-stop stopwatch exactly at target rise (h_t)</span>
+                </label>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-accent" id="btn-collect-start" style="flex: 1;">Start Collection</button>
+                  <button type="button" class="btn" id="btn-collect-stop" disabled>Stop</button>
+                  <button type="button" class="btn" id="btn-tank-drain">Drain Tank</button>
+                </div>
+              </div>
+
+              <div class="control-group">
+                <div class="control-group-title">
+                  <span>4. Save Trial Reading</span>
+                  <span id="trial-counter-badge" class="mono" style="font-size: 12px; color: var(--navy);">0 / 5 Saved</span>
+                </div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="btn btn-success" id="btn-record-trial" style="flex: 1;" disabled>Record Trial</button>
+                  <button type="button" class="btn" id="btn-repeat-trial">Clear Current</button>
+                </div>
+                <p id="record-hint" style="font-size: 12.5px; color: var(--ink-muted);">
+                  Turn on pump, set valve ≥ 15%, collect water in the measuring tank, then click Record Trial.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recorded Trials Table -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Recorded Experimental Trials</h2>
+                <p class="panel-subtitle">Minimum 3 trials required (5 recommended) to proceed to calculations and graphical analysis.</p>
+              </div>
+              <span id="step3-progress-text" class="mono" style="font-size: 13px; font-weight: 700; color: var(--navy);">0 of 3 minimum trials recorded</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Trial</th>
+                    <th>Valve (%)</th>
+                    <th>h₁ (mm)</th>
+                    <th>h₂ (mm)</th>
+                    <th>x = h₂ − h₁ (mm)</th>
+                    <th>Tank Rise h (m)</th>
+                    <th>Time t (s)</th>
+                    <th>Q_act (×10⁻³ m³/s)</th>
+                    <th>C_d</th>
+                    <th class="no-print">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="trials-tbody">
+                  <tr>
+                    <td colspan="10" class="text-left" style="text-align: center; color: var(--ink-muted); padding: 18px;">
+                      No trials recorded yet. Start the pump and run your first trial above.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STEP 4: CALCULATIONS, OBSERVATION TABLE & GRAPH ================= -->
+        <section id="step-4" class="stage-view" aria-labelledby="step4-heading">
+          <div class="stage-header">
+            <span class="stage-kicker">Step 4 of 5 · Data Reduction &amp; Graphical Calibration</span>
+            <h1 id="step4-heading">Automatic Calculations, Observation Table &amp; Graphs</h1>
+            <p class="stage-lead">
+              Review the complete SI observation table, inspect step-by-step substituted calculations for any trial, and analyze the Venturimeter calibration curves.
+            </p>
+          </div>
+
+          <!-- Full Observation Table -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Complete Observation &amp; Calculation Table</h2>
+                <p class="panel-subtitle">All parameters computed in standard SI units (g = 9.81 m/s²). Outliers outside 0.85 ≤ C_d ≤ 1.00 are highlighted.</p>
+              </div>
+              <div id="obs-mean-cd" class="mono" style="font-size: 14px; font-weight: 700; color: var(--cobalt);">Mean C_d: —</div>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Trial</th>
+                    <th>h₁ (mm)</th>
+                    <th>h₂ (mm)</th>
+                    <th>x (m)</th>
+                    <th>H (m)</th>
+                    <th>√H (m¹/²)</th>
+                    <th>h (m)</th>
+                    <th>t (s)</th>
+                    <th>Q_act (×10⁻³ m³/s)</th>
+                    <th>Q_th (×10⁻³ m³/s)</th>
+                    <th>V₂ (m/s)</th>
+                    <th>Re₁</th>
+                    <th class="text-left">Regime</th>
+                    <th>h_f (m)</th>
+                    <th>C_d</th>
+                  </tr>
+                </thead>
+                <tbody id="obs-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Step-by-Step Sample Calculation -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Step-by-Step Engineering Calculations</h2>
+                <p class="panel-subtitle">Select any recorded trial to view full formula substitution and SI dimensional verification.</p>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <label for="calc-trial-select" style="font-size: 13px; font-weight: 600; color: var(--ink-secondary);">Inspect Trial:</label>
+                <select id="calc-trial-select" class="field-select" style="width: auto; min-height: 36px;"></select>
+              </div>
+            </div>
+            <div class="calc-steps" id="calc-steps-container"></div>
+          </div>
+
+          <!-- Interactive Graph -->
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Graphical Calibration Analysis</h2>
+                <p class="panel-subtitle">Hover over any plotted data point to inspect exact coordinates and best-fit regression metrics.</p>
+              </div>
+              <div class="segmented" role="group" aria-label="Select graph view">
+                <button type="button" class="graph-tab-btn active" data-graph="q_vs_sqrth">Q vs √H</button>
+                <button type="button" class="graph-tab-btn" data-graph="cd_vs_re">C_d vs Re₁</button>
+                <button type="button" class="graph-tab-btn" data-graph="qact_vs_qth">Q_act vs Q_th</button>
+              </div>
+            </div>
+
+            <div class="chart-wrapper">
+              <canvas id="analysis-chart" width="880" height="390" aria-label="Interactive calibration graph"></canvas>
+              <div class="chart-tooltip" id="chart-tooltip"></div>
+            </div>
+
+            <div id="graph-interpretation" class="status-box nominal" style="margin-top: 14px;">
+              <span class="status-glyph">●</span>
+              <span id="graph-interp-text"></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= STEP 5: FINAL RESULT, LAB REPORT & VIVA-VOCE ================= -->
+        <section id="step-5" class="stage-view" aria-labelledby="step5-heading">
+          <div class="stage-header">
+            <span class="stage-kicker">Step 5 of 5 · Assessment &amp; Formal Laboratory Record</span>
+            <h1 id="step5-heading">Final Result, Lab Report &amp; Viva-Voce</h1>
+            <p class="stage-lead">
+              Complete the viva-voce assessment below, review your auto-generated academic laboratory report, and export CSV or print your formal lab record.
+            </p>
+          </div>
+
+          <!-- Export & Action Toolbar -->
+          <div class="panel no-print" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <div>
+              <h2 class="panel-title">Report Export &amp; Session Actions</h2>
+              <p class="panel-subtitle">Download raw trial data &amp; calculations as CSV, or print the formatted 12-section academic record.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="btn-download-csv">Download CSV</button>
+              <button type="button" class="btn btn-accent" id="btn-print-report">Print Lab Report</button>
+              <button type="button" class="btn btn-danger" id="btn-reset-experiment-step5">Reset Experiment</button>
+            </div>
+          </div>
+
+          <!-- Viva-Voce Assessment -->
+          <div class="panel no-print" id="viva-panel">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Viva-Voce Assessment (4 Questions)</h2>
+                <p class="panel-subtitle">Select one option for each question and submit to check your score and engineering explanations.</p>
+              </div>
+              <div id="viva-score-badge" class="mono" style="font-size: 14px; font-weight: 700; color: var(--navy);">Not Submitted</div>
+            </div>
+
+            <div class="viva-grid" id="viva-container"></div>
+
+            <div style="margin-top: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" id="btn-submit-viva">Submit Viva Answers</button>
+              <div id="viva-feedback-banner" class="status-box" style="flex: 1; display: none;">
+                <span class="status-glyph" id="viva-feedback-glyph">●</span>
+                <span id="viva-feedback-text"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Complete Printable Academic Laboratory Report -->
+          <article class="report-sheet" id="lab-report">
+            <div class="report-title-block">
+              <div>
+                <div style="font-size: 12.5px; font-weight: 600; color: var(--ink-muted);">Department of Civil Engineering · Fluid Mechanics &amp; Hydraulics Laboratory</div>
+                <h2 style="font-size: 21px; margin-top: 4px;">Experiment Report: Calibration of Venturimeter &amp; Coefficient of Discharge</h2>
+              </div>
+              <div class="mono" style="font-size: 12.5px; color: var(--ink-muted);" id="rpt-date"></div>
+            </div>
+
+            <div class="report-meta-grid">
+              <div><strong>Student Name:</strong> <span id="rpt-student-name"></span></div>
+              <div><strong>Roll / Reg. No.:</strong> <span id="rpt-student-roll"></span></div>
+              <div><strong>Batch / Section:</strong> <span id="rpt-student-batch"></span></div>
+              <div><strong>Viva-Voce Score:</strong> <span id="rpt-viva-score">Pending</span></div>
+            </div>
+
+            <div class="report-section">
+              <h3>1. Experiment Title</h3>
+              <p>Calibration of a Horizontal Venturimeter and Determination of Coefficient of Discharge (C<sub>d</sub>).</p>
+            </div>
+
+            <div class="report-section">
+              <h3>2. Aim</h3>
+              <p>To determine the coefficient of discharge (C<sub>d</sub>) of a given Venturimeter across multiple flow rates, verify the theoretical discharge relationship from Bernoulli's theorem, and plot Q<sub>act</sub> against √H.</p>
+            </div>
+
+            <div class="report-section">
+              <h3>3. Apparatus Used</h3>
+              <p id="rpt-apparatus-summary"></p>
+            </div>
+
+            <div class="report-section">
+              <h3>4. Theory and Governing Formulas</h3>
+              <p>
+                Applying Bernoulli's equation and the continuity equation between the inlet section (1) and throat section (2) of a horizontal Venturimeter yields theoretical discharge:
+                <span class="mono">Q_th = [A₁·A₂ / √(A₁² − A₂²)] · √(2gH)</span>, where differential pressure head <span class="mono">H = x · (ρₘ / ρ_w − 1)</span>.
+                Because of fluid viscosity and minor frictional losses in the convergent and divergent sections, actual discharge <span class="mono">Q_act = (A_t · h) / t</span> is slightly lower than Q<sub>th</sub>, giving <span class="mono">C_d = Q_act / Q_th</span>.
+              </p>
+            </div>
+
+            <div class="report-section">
+              <h3>5. Experimental Procedure</h3>
+              <ol>
+                <li>Measure inlet diameter (d₁), throat diameter (d₂), measuring tank dimensions (L<sub>t</sub> × W<sub>t</sub>), and fluid temperature (T).</li>
+                <li>Close the control valve, seal the measuring tank drain valve, bleed air from manometer pressure taps, and verify zero differential head (h₁ = h₂ = R₀).</li>
+                <li>Start the centrifugal supply pump and set the inlet control valve to an initial partial opening.</li>
+                <li>Wait for the U-tube manometer columns to stabilize and record left limb (h₁) and right limb (h₂) readings.</li>
+                <li>Divert water into the measuring tank and record time (t) required for a known water level rise (h).</li>
+                <li>Repeat for 3 to 5 progressively increasing valve openings covering the operating range.</li>
+              </ol>
+            </div>
+
+            <div class="report-section">
+              <h3>6. Observation Table</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Trial</th>
+                      <th>h₁ (mm)</th>
+                      <th>h₂ (mm)</th>
+                      <th>x (m)</th>
+                      <th>H (m)</th>
+                      <th>√H (m¹/²)</th>
+                      <th>h (m)</th>
+                      <th>t (s)</th>
+                      <th>Q_act (×10⁻³ m³/s)</th>
+                      <th>Q_th (×10⁻³ m³/s)</th>
+                      <th>Re₁</th>
+                      <th>h_f (m)</th>
+                      <th>C_d</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rpt-obs-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <h3>7. Sample Calculations</h3>
+              <div id="rpt-sample-calc" class="mono" style="font-size: 12.5px; line-height: 1.65; background: var(--bg-canvas); border: 1px solid var(--border-light); padding: 12px; border-radius: 6px; white-space: pre-wrap;"></div>
+            </div>
+
+            <div class="report-section">
+              <h3>8. Graphical Representation (Q_act vs √H)</h3>
+              <div style="border: 1px solid var(--border-light); border-radius: 6px; padding: 10px; background: #FFFFFF;">
+                <canvas id="report-graph-canvas" width="840" height="320" style="width: 100%; height: auto; display: block;"></canvas>
+              </div>
+            </div>
+
+            <div class="report-section">
+              <h3>9. Final Result</h3>
+              <p id="rpt-final-result" style="font-weight: 600; color: var(--navy);"></p>
+            </div>
+
+            <div class="report-section">
+              <h3>10. Discussion and Conclusion</h3>
+              <p id="rpt-discussion"></p>
+            </div>
+
+            <div class="report-section">
+              <h3>11. Sources of Experimental Error</h3>
+              <ul>
+                <li>Entrapped air bubbles in the pressure tap lines or manometer limbs damping or skewing the true differential deflection.</li>
+                <li>Human reaction time error when starting/stopping the stopwatch or reading the piezometer meniscus at target rise h.</li>
+                <li>Parallax error while reading millimeter graduations on the U-tube differential manometer scale.</li>
+                <li>Pump head fluctuations or valve vibration causing unsteady flow during high-discharge trials.</li>
+              </ul>
+            </div>
+
+            <div class="report-section">
+              <h3>12. Precautions</h3>
+              <ul>
+                <li>Ensure all air pockets are thoroughly bled from the manometer connecting tubes before recording readings.</li>
+                <li>Open and close the control valve gradually to prevent water hammer and mercury blowout in the U-tube manometer.</li>
+                <li>Verify that the measuring tank drain valve is completely leak-free during timed volumetric collection.</li>
+                <li>Maintain eye level horizontal to the mercury/water meniscus to eliminate parallax error.</li>
+              </ul>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <footer class="app-footer">
+      <div class="footer-actions">
+        <button type="button" class="btn" id="btn-prev-step" disabled>← Previous</button>
+        <div class="inline-confirm" id="reset-confirm-wrap">
+          <button type="button" class="btn" id="btn-reset-lab">Reset</button>
+        </div>
+      </div>
+
+      <div class="footer-progress">
+        <span class="progress-label" id="footer-progress-text">Step 1 of 5 · 0 / 5 Completed</span>
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="footer-progress-fill" style="width: 20%;"></div>
+        </div>
+      </div>
+
+      <div class="footer-actions">
+        <button type="button" class="btn btn-primary" id="btn-next-step" disabled>Next Step →</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const G = 9.81;
+      const STORAGE_KEY = 'venturi_lab_session_v1';
+
+      // Apparatus educational catalog (Step 1)
+      const APPARATUS_PARTS = [
+        {
+          id: 'pump',
+          short: '1. Sump & Pump',
+          name: 'Supply Centrifugal Pump & Sump Tank',
+          function: 'Draws water from the recirculating sump reservoir and delivers steady pressurized flow into the test pipeline.',
+          principle: 'Converts mechanical impeller rotation into hydrodynamic pressure head (H_supply) to overcome pipe friction and Venturi losses.',
+          importance: 'Provides continuous, controllable hydraulic head required to establish measurable discharge across the Venturimeter.'
+        },
+        {
+          id: 'valve',
+          short: '2. Control Valve',
+          name: 'Inlet Flow Control Valve',
+          function: 'Regulates volumetric discharge (Q) entering the Venturimeter from 0% (closed) to 100% (full bore).',
+          principle: 'Introduces variable local throttling loss, shifting the system resistance curve to set distinct steady-state flow rates.',
+          importance: 'Allows generating 3 to 5 independent trials across laminar/transitional/turbulent ranges for calibration.'
+        },
+        {
+          id: 'convergent',
+          short: '3. Convergent Cone',
+          name: 'Convergent Inlet Cone (20°–22°)',
+          function: 'Smoothly transitions pipe flow from inlet diameter d₁ down to the narrower throat diameter d₂.',
+          principle: 'Accelerates fluid streamlines gradually under a favorable pressure gradient (dP/dx < 0), minimizing boundary-layer turbulence.',
+          importance: 'Hosts the upstream high-pressure tap (Section 1) and ensures uniform velocity profile entering the throat.'
+        },
+        {
+          id: 'throat',
+          short: '4. Throat (d₂)',
+          name: 'Venturi Throat Section',
+          function: 'Provides the minimum cross-sectional flow area (A₂) where fluid velocity reaches its peak.',
+          principle: 'By continuity (V₂ = Q/A₂) and Bernoulli’s theorem, kinetic energy peaks and static pressure drops to its minimum here.',
+          importance: 'Houses the low-pressure tap (Section 2); the throat-to-inlet pressure drop directly governs theoretical discharge Q_th.'
+        },
+        {
+          id: 'divergent',
+          short: '5. Divergent Diffuser',
+          name: 'Divergent Recovery Cone (5°–7°)',
+          function: 'Gradually decelerates the high-velocity throat jet back to pipe diameter d₁ while recovering static pressure.',
+          principle: 'A shallow divergence angle (5°–7°) avoids adverse-pressure-gradient boundary layer separation and minimizes eddy head loss.',
+          importance: 'Makes the Venturimeter far more energy-efficient (C_d ≈ 0.95–0.99) than an orifice meter (C_d ≈ 0.60–0.65).'
+        },
+        {
+          id: 'manometer',
+          short: '6. U-Tube Manometer',
+          name: 'U-Tube Differential Manometer',
+          function: 'Measures the static pressure difference (P₁ − P₂) between inlet and throat via column deflection x = h₂ − h₁.',
+          principle: 'Hydrostatic balance relates manometric deflection x to water head H = x · (ρₘ / ρ_w − 1).',
+          importance: 'Provides the essential differential head reading H used to calculate theoretical discharge Q_th.'
+        },
+        {
+          id: 'tank',
+          short: '7. Measuring Tank',
+          name: 'Calibrated Measuring Tank, Piezometer & Drain',
+          function: 'Collects discharge over a timed interval (t) to measure exact water level rise (h) on a vertical piezometer gauge.',
+          principle: 'Volumetric conservation: Q_act = Volume / Time = (L_t · W_t · h) / t.',
+          importance: 'Supplies the independent ground-truth actual discharge (Q_act) needed to compute Coefficient of Discharge C_d = Q_act / Q_th.'
+        }
+      ];
+
+      // Viva-voce questions (Step 5)
+      const VIVA_QUESTIONS = [
+        {
+          id: 'q1',
+          prompt: '1. Why is the divergent cone angle (5°–7°) made much smaller than the convergent cone angle (20°–22°) in a Venturimeter?',
+          options: [
+            'To increase fluid velocity in the outlet pipe',
+            'To prevent boundary-layer flow separation and minimize permanent head loss under an adverse pressure gradient',
+            'To reduce the length of the convergent section for easier manufacturing',
+            'To force cavitation bubbles to form near the outlet'
+          ],
+          correct: 1,
+          explanation: 'In the divergent diffuser, pressure increases in the flow direction (adverse pressure gradient). A shallow 5°–7° taper keeps the boundary layer attached, preventing eddy formation and keeping overall head loss low.'
+        },
+        {
+          id: 'q2',
+          prompt: '2. For a mercury-water U-tube manometer (Sₘ = 13.6, S_w = 1.0) showing deflection x = 0.080 m, what is the differential water head H?',
+          options: [
+            'H = 0.080 × 13.6 = 1.088 m',
+            'H = 0.080 × (13.6 + 1) = 1.168 m',
+            'H = 0.080 × (13.6 − 1) = 1.008 m',
+            'H = 0.080 / (13.6 − 1) = 0.0063 m'
+          ],
+          correct: 2,
+          explanation: 'Accounting for the balancing water column above the lower mercury meniscus, H = x · (ρₘ/ρ_w − 1) = 0.080 × (13.6 − 1) = 1.008 m of water.'
+        },
+        {
+          id: 'q3',
+          prompt: '3. What is the typical range of the Coefficient of Discharge (C_d) for a well-calibrated horizontal Venturimeter?',
+          options: [
+            '0.58 to 0.65',
+            '0.72 to 0.80',
+            '0.94 to 0.99',
+            '1.05 to 1.15'
+          ],
+          correct: 2,
+          explanation: 'Because of its smooth convergent-divergent profile with minimal vena contracta or separation losses, a standard Venturimeter achieves C_d between 0.94 and 0.99 (whereas sharp-edged orifice meters are ~0.60–0.65).'
+        },
+        {
+          id: 'q4',
+          prompt: '4. What physical hazard occurs if the throat diameter d₂ is made too small or the flow rate is pushed excessively high?',
+          options: [
+            'Laminarization of the outlet stream',
+            'Throat static pressure drops below water vapor pressure, causing cavitation',
+            'Manometer fluid density increases above mercury',
+            'Actual discharge exceeds theoretical discharge (C_d > 1.0)'
+          ],
+          correct: 1,
+          explanation: 'By Bernoulli’s principle, extreme throat acceleration can drop local static pressure to the liquid’s vapor pressure, causing vapor bubble formation and collapse (cavitation), which damages the throat and invalidates steady incompressible equations.'
+        }
+      ];
+
+      const DEFAULT_CONFIG = {
+        d1_mm: 50,
+        d2_mm: 25,
+        tempC: 20,
+        manoMode: '13600',
+        rhoM: 13600,
+        supplyHead: 4.5,
+        tankL: 0.50,
+        tankW: 0.50,
+        targetH: 0.10,
+        r0_mm: 180
+      };
+
+      function createInitialState() {
+        return {
+          currentStep: 1,
+          student: { name: 'A. Sharma', roll: 'CE-24018', batch: 'Batch B1' },
+          inspectedParts: [],
+          selectedPart: null,
+          config: { ...DEFAULT_CONFIG },
+          calibration: {
+            manoZeroed: false,
+            tankSealed: false
+          },
+          trials: [],
+          selectedCalcTrialIndex: 0,
+          activeGraph: 'q_vs_sqrth',
+          vivaAnswers: {},
+          vivaSubmitted: false
+        };
+      }
+
+      let state = loadState();
+
+      // Transient runtime simulation state (not persisted)
+      const sim = {
+        pumpOn: false,
+        valvePct: 0,
+        dyeOn: false,
+        speed: 1,
+        autoStop: true,
+        collecting: false,
+        collectionDone: false,
+        tankRise: 0,
+        elapsedTime: 0,
+        h1Disp: state.config.r0_mm,
+        h2Disp: state.config.r0_mm,
+        impellerAngle: 0,
+        particles: [],
+        dyePoints: [],
+        lastFrameTs: null,
+        wavePhase: 0,
+        trialNoiseSeed: 0.999
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createInitialState();
+          const parsed = JSON.parse(raw);
+          const base = createInitialState();
+          return {
+            ...base,
+            ...parsed,
+            student: { ...base.student, ...(parsed.student || {}) },
+            config: { ...base.config, ...(parsed.config || {}) },
+            calibration: { ...base.calibration, ...(parsed.calibration || {}) },
+            trials: Array.isArray(parsed.trials) ? parsed.trials : [],
+            inspectedParts: Array.isArray(parsed.inspectedParts) ? parsed.inspectedParts : [],
+            vivaAnswers: parsed.vivaAnswers || {}
+          };
+        } catch (e) {
+          return createInitialState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore quota errors
+        }
+      }
+
+      // ================= THERMOPHYSICAL WATER PROPERTIES =================
+      function waterProperties(tempC) {
+        const T = Math.max(0, Math.min(60, Number(tempC) || 20));
+        // Kell equation approximation for pure water density (kg/m^3)
+        const rho = (999.83952 + 16.945176 * T - 7.9870401e-3 * T * T - 46.170461e-6 * Math.pow(T, 3) + 105.56302e-9 * Math.pow(T, 4) - 280.54253e-12 * Math.pow(T, 5)) / (1 + 16.87985e-3 * T);
+        // Vogel equation for water dynamic viscosity (Pa.s)
+        const mu = 2.414e-5 * Math.pow(10, 247.8 / (T + 133.15));
+        const nu = mu / rho;
+        return { rho, mu, nu };
+      }
+
+      function getDerivedParams() {
+        const c = state.config;
+        const d1 = c.d1_mm / 1000;
+        const d2 = c.d2_mm / 1000;
+        const A1 = Math.PI * d1 * d1 / 4;
+        const A2 = Math.PI * d2 * d2 / 4;
+        const beta = d2 / d1;
+        const K = (A1 > A2 && A2 > 0) ? (A1 * A2) / Math.sqrt(A1 * A1 - A2 * A2) : 0;
+        const At = c.tankL * c.tankW;
+        const water = waterProperties(c.tempC);
+        return { d1, d2, A1, A2, beta, K, At, ...water };
+      }
+
+      // ================= HYDRAULIC PHYSICS ENGINE =================
+      function computeInstantPhysics(valvePct, pumpOn, noiseFactor = 1.0) {
+        const drv = getDerivedParams();
+        const c = state.config;
+        const r0 = c.r0_mm;
+
+        if (!pumpOn || valvePct <= 0) {
+          return {
+            Q_act: 0,
+            Q_th: 0,
+            V1: 0,
+            V2: 0,
+            Re1: 0,
+            Re2: 0,
+            regime: 'Static (No Flow)',
+            Cd_true: 0,
+            H: 0,
+            x_m: 0,
+            x_mm: 0,
+            h1: r0,
+            h2: r0,
+            hp1: 0,
+            hp2: 0,
+            hp3: 0,
+            hf: 0,
+            cavitationWarning: false,
+            overflowWarning: false
+          };
+        }
+
+        const alpha = valvePct / 100;
+        // Realistic butterfly/globe valve flow characteristic + supply head sqrt scaling
+        // Maximum nominal discharge depends on d2 and supplyHead:
+        // Pipe & valve system resistance gives Q_max around K * sqrt(2*g*H_supply * 0.58)
+        const maxEffectiveHead = c.supplyHead * 0.56;
+        const valveCurve = Math.pow(alpha, 1.32); // smooth realistic throttle curve
+        const Q_base = drv.K * Math.sqrt(2 * G * maxEffectiveHead) * (0.14 + 0.86 * valveCurve);
+        const Q_act = Q_base * noiseFactor;
+
+        const V1 = Q_act / drv.A1;
+        const V2 = Q_act / drv.A2;
+        const Re1 = (V1 * drv.d1) / drv.nu;
+        const Re2 = (V2 * drv.d2) / drv.nu;
+
+        let regime = 'Turbulent';
+        if (Re1 < 2000) regime = 'Laminar';
+        else if (Re1 <= 4000) regime = 'Transitional';
+
+        // Empirical ISO-5167-style Venturimeter Cd(Re1): increases from ~0.942 to ~0.985
+        const Cd_true = Math.min(0.986, Math.max(0.915, 0.987 - 0.042 / (Math.pow(Math.max(Re1, 400) / 8000, 0.45) + 0.35)));
+        const Q_th = Q_act / Cd_true;
+        const H = (Q_th * Q_th) / (2 * G * drv.K * drv.K);
+        const sgRatioMinus1 = (c.rhoM / drv.rho) - 1;
+        const x_m = H / sgRatioMinus1;
+        const x_mm = x_m * 1000;
+
+        // Manometer column readings around datum r0 (scale 0..420 mm)
+        const h1 = r0 - x_mm / 2;
+        const h2 = r0 + x_mm / 2;
+
+        // Pressure heads along Venturi (m of water gauge)
+        const hp1 = Math.max(0.3, c.supplyHead - 0.12 * H - (V1 * V1) / (2 * G));
+        const hp2 = hp1 - H * (1 - 0.02); // throat static head
+        const hf = (1 - Cd_true * Cd_true) * H; // permanent head loss
+        const hp3 = hp1 - hf;
+
+        const cavitationWarning = hp2 < -2.5;
+        const overflowWarning = h1 < 12 || h2 > 410;
+
+        return {
+          Q_act, Q_th, V1, V2, Re1, Re2, regime, Cd_true,
+          H, x_m, x_mm, h1, h2, hp1, hp2, hp3, hf,
+          cavitationWarning, overflowWarning
+        };
+      }
+
+      // Compute full derived metrics for any recorded trial from raw measurements
+      function analyzeTrial(trial, idx) {
+        const drv = getDerivedParams();
+        const c = state.config;
+        const x_mm = trial.h2 - trial.h1;
+        const x_m = x_mm / 1000;
+        const H = x_m * ((c.rhoM / drv.rho) - 1);
+        const sqrtH = Math.sqrt(Math.max(0, H));
+        const Q_th = drv.K * Math.sqrt(2 * G * Math.max(0, H));
+        const Q_act = (drv.At * trial.tankRise) / trial.time;
+        const Cd = Q_th > 0 ? (Q_act / Q_th) : 0;
+        const V1 = Q_act / drv.A1;
+        const V2 = Q_act / drv.A2;
+        const Re1 = (V1 * drv.d1) / drv.nu;
+        const Re2 = (V2 * drv.d2) / drv.nu;
+        let regime = 'Turbulent';
+        if (Re1 < 2000) regime = 'Laminar';
+        else if (Re1 <= 4000) regime = 'Transitional';
+        const hf = Math.max(0, (1 - Math.min(Cd, 1) * Math.min(Cd, 1)) * H);
+        const isOutlier = Cd < 0.85 || Cd > 1.00;
+
+        return {
+          trialNo: idx + 1,
+          valvePct: trial.valvePct,
+          h1: trial.h1,
+          h2: trial.h2,
+          x_mm,
+          x_m,
+          H,
+          sqrtH,
+          tankRise: trial.tankRise,
+          time: trial.time,
+          Q_act,
+          Q_th,
+          V1,
+          V2,
+          Re1,
+          Re2,
+          regime,
+          hf,
+          Cd,
+          isOutlier
+        };
+      }
+
+      function getAllAnalyzedTrials() {
+        return state.trials.map((t, i) => analyzeTrial(t, i));
+      }
+
+      // Linear regression through data: y = m*x + b
+      function linearRegression(points) {
+        const n = points.length;
+        if (n < 2) return { m: 0, b: 0, r2: 0 };
+        let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+        for (const p of points) {
+          sumX += p.x;
+          sumY += p.y;
+          sumXY += p.x * p.y;
+          sumXX += p.x * p.x;
+        }
+        const denom = n * sumXX - sumX * sumX;
+        if (Math.abs(denom) < 1e-18) return { m: 0, b: 0, r2: 0 };
+        const m = (n * sumXY - sumX * sumY) / denom;
+        const b = (sumY - m * sumX) / n;
+
+        const meanY = sumY / n;
+        let ssTot = 0, ssRes = 0;
+        for (const p of points) {
+          const yPred = m * p.x + b;
+          ssTot += Math.pow(p.y - meanY, 2);
+          ssRes += Math.pow(p.y - yPred, 2);
+        }
+        const r2 = ssTot > 1e-18 ? Math.max(0, 1 - ssRes / ssTot) : 1;
+        return { m, b, r2 };
+      }
+
+      // ================= STAGE GATING & NAVIGATION =================
+      function validateSetupInputs() {
+        const c = state.config;
+        const errors = {};
+        if (!(c.d1_mm >= 25 && c.d1_mm <= 100)) errors.d1 = 'Must be 25–100 mm';
+        const beta = c.d2_mm / c.d1_mm;
+        if (!(c.d2_mm >= 10 && c.d2_mm <= 75) || c.d2_mm >= c.d1_mm || beta < 0.30 || beta > 0.75) {
+          errors.d2 = 'd₂ must be 10–75 mm with 0.30 ≤ d₂/d₁ ≤ 0.75';
+        }
+        if (!(c.tempC >= 5 && c.tempC <= 45)) errors.temp = 'Must be 5–45 °C';
+        const water = waterProperties(c.tempC);
+        if (!(c.rhoM > water.rho + 100 && c.rhoM <= 14000)) {
+          errors.rhom = 'Must exceed water density up to 14,000 kg/m³';
+        }
+        if (!(c.supplyHead >= 1.5 && c.supplyHead <= 8.5)) errors.head = 'Must be 1.5–8.5 m';
+        if (!(c.tankL >= 0.30 && c.tankL <= 1.20)) errors.tankL = 'Must be 0.30–1.20 m';
+        if (!(c.tankW >= 0.30 && c.tankW <= 1.20)) errors.tankW = 'Must be 0.30–1.20 m';
+        if (!(c.targetH >= 0.05 && c.targetH <= 0.25)) errors.targetH = 'Must be 0.05–0.25 m';
+        if (!(c.r0_mm >= 120 && c.r0_mm <= 250)) errors.r0 = 'Must be 120–250 mm';
+        return errors;
+      }
+
+      function getCompletion() {
+        const step1Done = state.inspectedParts.length >= APPARATUS_PARTS.length;
+        const setupErrors = validateSetupInputs();
+        const setupValid = Object.keys(setupErrors).length === 0;
+        const step2Done = setupValid && state.calibration.manoZeroed && state.calibration.tankSealed;
+        const step3Done = state.trials.length >= 3;
+        const step4Done = step3Done;
+        const step5Done = state.vivaSubmitted;
+        return {
+          1: step1Done,
+          2: step2Done,
+          3: step3Done,
+          4: step4Done,
+          5: step5Done,
+          setupValid,
+          setupErrors
+        };
+      }
+
+      function maxUnlockedStep() {
+        const comp = getCompletion();
+        if (!comp[1]) return 1;
+        if (!comp[2]) return 2;
+        if (!comp[3]) return 3;
+        return 5; // Step 4 & 5 unlock once >= 3 trials are recorded
+      }
+
+      function goToStep(step) {
+        const maxStep = maxUnlockedStep();
+        if (step < 1 || step > 5 || step > maxStep) return;
+        state.currentStep = step;
+        saveState();
+        renderAll();
+      }
+
+      // ================= DOM ELEMENTS =================
+      const els = {
+        studentName: document.getElementById('student-name'),
+        studentRoll: document.getElementById('student-roll'),
+        studentBatch: document.getElementById('student-batch'),
+        btnPrev: document.getElementById('btn-prev-step'),
+        btnNext: document.getElementById('btn-next-step'),
+        btnResetLab: document.getElementById('btn-reset-lab'),
+        resetConfirmWrap: document.getElementById('reset-confirm-wrap'),
+        footerProgressText: document.getElementById('footer-progress-text'),
+        footerProgressFill: document.getElementById('footer-progress-fill'),
+        // Sidebar summary
+        sideInspected: document.getElementById('side-inspected'),
+        sideCal: document.getElementById('side-cal'),
+        sideTrials: document.getElementById('side-trials'),
+        sideCd: document.getElementById('side-cd'),
+        sideViva: document.getElementById('side-viva')
+      };
+
+      // ================= STEP 1: APPARATUS INTERACTION =================
+      function initStep1() {
+        const chipBar = document.getElementById('part-chip-bar');
+        chipBar.innerHTML = '';
+        for (const p of APPARATUS_PARTS) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'part-chip';
+          btn.dataset.part = p.id;
+          btn.textContent = p.short;
+          btn.addEventListener('click', () => selectApparatusPart(p.id));
+          chipBar.appendChild(btn);
+        }
+
+        const svgParts = document.querySelectorAll('#apparatus-svg .apparatus-part');
+        svgParts.forEach((node) => {
+          node.addEventListener('click', () => selectApparatusPart(node.dataset.part));
+          node.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              selectApparatusPart(node.dataset.part);
+            }
+          });
+        });
+      }
+
+      function selectApparatusPart(partId) {
+        if (!partId) return;
+        state.selectedPart = partId;
+        if (!state.inspectedParts.includes(partId)) {
+          state.inspectedParts.push(partId);
+        }
+        saveState();
+        renderStep1();
+        renderChrome();
+      }
+
+      function renderStep1() {
+        const count = state.inspectedParts.length;
+        const total = APPARATUS_PARTS.length;
+        document.getElementById('familiarization-progress').textContent = `${count} / ${total} Components Inspected`;
+
+        document.querySelectorAll('#apparatus-svg .apparatus-part').forEach((node) => {
+          node.classList.toggle('selected', node.dataset.part === state.selectedPart);
+        });
+
+        document.querySelectorAll('#part-chip-bar .part-chip').forEach((btn) => {
+          const id = btn.dataset.part;
+          btn.classList.toggle('selected', id === state.selectedPart);
+          btn.classList.toggle('inspected', state.inspectedParts.includes(id));
+        });
+
+        const part = APPARATUS_PARTS.find((p) => p.id === state.selectedPart);
+        if (part) {
+          document.getElementById('inspector-name').textContent = part.name;
+          document.getElementById('inspector-badge').textContent = '✓ Inspected';
+          document.getElementById('inspector-badge').style.color = 'var(--success)';
+          document.getElementById('inspector-function').textContent = part.function;
+          document.getElementById('inspector-principle').textContent = part.principle;
+          document.getElementById('inspector-importance').textContent = part.importance;
+        }
+
+        const banner = document.getElementById('step1-status-banner');
+        if (count >= total) {
+          banner.className = 'status-box nominal';
+          banner.innerHTML = '<span class="status-glyph">✓</span><span>All 7 apparatus components inspected. Click Next Step to configure Experimental Setup.</span>';
+        } else {
+          banner.className = 'status-box warning';
+          banner.innerHTML = `<span class="status-glyph">▲</span><span>Inspect ${total - count} remaining apparatus component${total - count === 1 ? '' : 's'} to unlock Step 2.</span>`;
+        }
+      }
+
+      // ================= STEP 2: SETUP & CALIBRATION =================
+      function initStep2() {
+        const bindNum = (id, key) => {
+          const el = document.getElementById(id);
+          el.addEventListener('input', () => {
+            const val = parseFloat(el.value);
+            if (!Number.isNaN(val)) {
+              state.config[key] = val;
+              // Changing physical geometry invalidates prior calibration
+              state.calibration.manoZeroed = false;
+              state.calibration.tankSealed = false;
+              sim.h1Disp = state.config.r0_mm;
+              sim.h2Disp = state.config.r0_mm;
+              saveState();
+              renderStep2();
+              renderChrome();
+            }
+          });
+        };
+
+        bindNum('cfg-d1', 'd1_mm');
+        bindNum('cfg-d2', 'd2_mm');
+        bindNum('cfg-temp', 'tempC');
+        bindNum('cfg-rhom', 'rhoM');
+        bindNum('cfg-head', 'supplyHead');
+        bindNum('cfg-tank-l', 'tankL');
+        bindNum('cfg-tank-w', 'tankW');
+        bindNum('cfg-target-h', 'targetH');
+        bindNum('cfg-r0', 'r0_mm');
+
+        const manoSelect = document.getElementById('cfg-mano-fluid');
+        manoSelect.addEventListener('change', () => {
+          state.config.manoMode = manoSelect.value;
+          if (manoSelect.value !== 'custom') {
+            state.config.rhoM = parseFloat(manoSelect.value);
+          }
+          state.calibration.manoZeroed = false;
+          saveState();
+          renderStep2();
+          renderChrome();
+        });
+
+        document.getElementById('btn-cal-mano').addEventListener('click', () => {
+          if (Object.keys(validateSetupInputs()).length > 0) return;
+          state.calibration.manoZeroed = true;
+          sim.h1Disp = state.config.r0_mm;
+          sim.h2Disp = state.config.r0_mm;
+          saveState();
+          renderStep2();
+          renderChrome();
+        });
+
+        document.getElementById('btn-cal-tank').addEventListener('click', () => {
+          if (Object.keys(validateSetupInputs()).length > 0) return;
+          state.calibration.tankSealed = true;
+          sim.valvePct = 0;
+          sim.tankRise = 0;
+          sim.elapsedTime = 0;
+          saveState();
+          renderStep2();
+          renderChrome();
+        });
+
+        document.getElementById('btn-reset-setup').addEventListener('click', () => {
+          state.config = { ...DEFAULT_CONFIG };
+          state.calibration = { manoZeroed: false, tankSealed: false };
+          sim.h1Disp = state.config.r0_mm;
+          sim.h2Disp = state.config.r0_mm;
+          saveState();
+          syncSetupInputs();
+          renderStep2();
+          renderChrome();
+        });
+      }
+
+      function syncSetupInputs() {
+        const c = state.config;
+        document.getElementById('cfg-d1').value = c.d1_mm;
+        document.getElementById('cfg-d2').value = c.d2_mm;
+        document.getElementById('cfg-temp').value = c.tempC;
+        document.getElementById('cfg-mano-fluid').value = c.manoMode;
+        document.getElementById('cfg-rhom').value = c.rhoM;
+        document.getElementById('cfg-head').value = c.supplyHead;
+        document.getElementById('cfg-tank-l').value = c.tankL;
+        document.getElementById('cfg-tank-w').value = c.tankW;
+        document.getElementById('cfg-target-h').value = c.targetH;
+        document.getElementById('cfg-r0').value = c.r0_mm;
+      }
+
+      function renderStep2() {
+        syncSetupInputs();
+        document.getElementById('custom-rhom-group').style.display = state.config.manoMode === 'custom' ? 'flex' : 'none';
+
+        const errors = validateSetupInputs();
+        const setFieldState = (inputId, hintId, errKey, defaultHint) => {
+          const inp = document.getElementById(inputId);
+          const hint = document.getElementById(hintId);
+          if (errors[errKey]) {
+            inp.classList.add('invalid');
+            hint.classList.add('error');
+            hint.textContent = errors[errKey];
+          } else {
+            inp.classList.remove('invalid');
+            hint.classList.remove('error');
+            hint.textContent = defaultHint;
+          }
+        };
+
+        setFieldState('cfg-d1', 'hint-d1', 'd1', 'Valid: 25 – 100 mm (Default: 50 mm)');
+        setFieldState('cfg-d2', 'hint-d2', 'd2', 'Ratio β = d₂/d₁ must be 0.30 – 0.75');
+        setFieldState('cfg-temp', 'hint-temp', 'temp', 'Valid: 5 – 45 °C (updates ρ_w & ν)');
+        setFieldState('cfg-rhom', 'hint-rhom', 'rhom', 'Valid: 1,200 – 14,000 kg/m³');
+        setFieldState('cfg-head', 'hint-head', 'head', 'Valid: 1.5 – 8.5 m');
+        setFieldState('cfg-tank-l', 'hint-tank-l', 'tankL', 'Valid: 0.30 – 1.20 m');
+        setFieldState('cfg-tank-w', 'hint-tank-w', 'tankW', 'Valid: 0.30 – 1.20 m');
+        setFieldState('cfg-target-h', 'hint-target-h', 'targetH', 'Valid: 0.05 – 0.25 m (10 cm standard)');
+        setFieldState('cfg-r0', 'hint-r0', 'r0', 'Initial balanced level: 120 – 250 mm');
+
+        const drv = getDerivedParams();
+        document.getElementById('drv-a1').innerHTML = `${drv.A1.toExponential(3)}<span class="metric-unit">m²</span>`;
+        document.getElementById('drv-a2').innerHTML = `${drv.A2.toExponential(3)}<span class="metric-unit">m²</span>`;
+        document.getElementById('drv-beta').innerHTML = `${drv.beta.toFixed(3)}<span class="metric-unit">—</span>`;
+        document.getElementById('drv-k').innerHTML = `${drv.K.toExponential(3)}<span class="metric-unit">m²</span>`;
+        document.getElementById('drv-rhow').innerHTML = `${drv.rho.toFixed(1)}<span class="metric-unit">kg/m³</span>`;
+        document.getElementById('drv-nu').innerHTML = `${drv.nu.toExponential(3)}<span class="metric-unit">m²/s</span>`;
+        document.getElementById('drv-at').innerHTML = `${drv.At.toFixed(4)}<span class="metric-unit">m²</span>`;
+
+        const geomValid = Object.keys(errors).length === 0;
+        const geomEl = document.getElementById('cal-geom-status');
+        geomEl.textContent = geomValid ? '✓ Validated' : '✖ Invalid Parameters';
+        geomEl.style.color = geomValid ? 'var(--success)' : 'var(--danger)';
+
+        const btnMano = document.getElementById('btn-cal-mano');
+        btnMano.disabled = !geomValid || state.calibration.manoZeroed;
+        btnMano.textContent = state.calibration.manoZeroed ? `✓ Zeroed (${state.config.r0_mm} mm)` : 'Bleed & Zero Manometer';
+        btnMano.className = state.calibration.manoZeroed ? 'btn btn-success btn-sm' : 'btn btn-accent btn-sm';
+
+        const btnTank = document.getElementById('btn-cal-tank');
+        btnTank.disabled = !geomValid || state.calibration.tankSealed;
+        btnTank.textContent = state.calibration.tankSealed ? '✓ Sealed & Valve 0%' : 'Seal Tank & Zero Valve';
+        btnTank.className = state.calibration.tankSealed ? 'btn btn-success btn-sm' : 'btn btn-accent btn-sm';
+
+        const allCalDone = geomValid && state.calibration.manoZeroed && state.calibration.tankSealed;
+        const calOverall = document.getElementById('cal-overall-label');
+        calOverall.textContent = allCalDone ? '✓ Calibration Complete' : '▲ Calibration Incomplete';
+        calOverall.style.color = allCalDone ? 'var(--success)' : 'var(--warning)';
+
+        const banner = document.getElementById('step2-status-banner');
+        if (!geomValid) {
+          banner.className = 'status-box error';
+          banner.innerHTML = '<span class="status-glyph">✖</span><span>Correct the highlighted parameter errors before running calibration checks.</span>';
+        } else if (!allCalDone) {
+          banner.className = 'status-box warning';
+          banner.innerHTML = '<span class="status-glyph">▲</span><span>Complete the manometer bleed and tank seal checks above to unlock Step 3 (Experiment).</span>';
+        } else {
+          banner.className = 'status-box nominal';
+          banner.innerHTML = '<span class="status-glyph">✓</span><span>Calibration verified. Click Next Step to launch the hydraulic simulation bench.</span>';
+        }
+      }
+
+      // ================= STEP 3: SIMULATION & TRIALS =================
+      function initStep3() {
+        const slider = document.getElementById('sim-valve-slider');
+        const setValve = (val) => {
+          const clamped = Math.max(0, Math.min(100, val));
+          sim.valvePct = clamped;
+          slider.value = clamped;
+          // Minor repeatable physical measurement factor per valve setting
+          sim.trialNoiseSeed = 1 + ((Math.sin(clamped * 1.73) * 0.004));
+          // If valve changes mid-collection, reset current incomplete tank run to enforce steady-state trial
+          if (sim.collecting || sim.collectionDone) {
+            sim.collecting = false;
+            sim.collectionDone = false;
+            sim.tankRise = 0;
+            sim.elapsedTime = 0;
+          }
+          renderStep3Controls();
+        };
+
+        slider.addEventListener('input', () => setValve(parseInt(slider.value, 10) || 0));
+        document.getElementById('btn-valve-dec').addEventListener('click', () => setValve(sim.valvePct - 5));
+        document.getElementById('btn-valve-inc').addEventListener('click', () => setValve(sim.valvePct + 5));
+
+        document.getElementById('btn-pump-toggle').addEventListener('click', () => {
+          sim.pumpOn = !sim.pumpOn;
+          if (!sim.pumpOn && sim.collecting) {
+            sim.collecting = false;
+          }
+          renderStep3Controls();
+        });
+
+        document.getElementById('btn-dye-toggle').addEventListener('click', () => {
+          sim.dyeOn = !sim.dyeOn;
+          if (!sim.dyeOn) sim.dyePoints = [];
+          renderStep3Controls();
+        });
+
+        document.querySelectorAll('.speed-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            sim.speed = parseInt(btn.dataset.speed, 10) || 1;
+            document.querySelectorAll('.speed-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          });
+        });
+
+        const chkAuto = document.getElementById('chk-autostop');
+        chkAuto.addEventListener('change', () => {
+          sim.autoStop = chkAuto.checked;
+        });
+
+        document.getElementById('btn-collect-start').addEventListener('click', () => {
+          if (!sim.pumpOn || sim.valvePct < 15) return;
+          if (sim.collectionDone || sim.tankRise >= state.config.targetH) {
+            sim.tankRise = 0;
+            sim.elapsedTime = 0;
+          }
+          sim.collecting = true;
+          sim.collectionDone = false;
+          renderStep3Controls();
+        });
+
+        document.getElementById('btn-collect-stop').addEventListener('click', () => {
+          sim.collecting = false;
+          if (sim.tankRise >= 0.025 && sim.elapsedTime > 0.2) {
+            sim.collectionDone = true;
+          }
+          renderStep3Controls();
+        });
+
+        document.getElementById('btn-tank-drain').addEventListener('click', () => {
+          sim.collecting = false;
+          sim.collectionDone = false;
+          sim.tankRise = 0;
+          sim.elapsedTime = 0;
+          renderStep3Controls();
+        });
+
+        document.getElementById('btn-repeat-trial').addEventListener('click', () => {
+          sim.collecting = false;
+          sim.collectionDone = false;
+          sim.tankRise = 0;
+          sim.elapsedTime = 0;
+          renderStep3Controls();
+        });
+
+        document.getElementById('btn-record-trial').addEventListener('click', () => {
+          const phys = computeInstantPhysics(sim.valvePct, sim.pumpOn, sim.trialNoiseSeed);
+          if (!sim.pumpOn || sim.valvePct < 15 || !sim.collectionDone || sim.tankRise < 0.025 || sim.elapsedTime <= 0.2) return;
+          if (phys.overflowWarning || phys.cavitationWarning) return;
+          if (state.trials.length >= 6) return;
+
+          // Round readings like real lab instruments (0.5 mm manometer scale, 0.001 m piezometer, 0.01 s stopwatch)
+          const h1Rec = Math.round(sim.h1Disp * 2) / 2;
+          const h2Rec = Math.round(sim.h2Disp * 2) / 2;
+          const riseRec = Math.round(sim.tankRise * 1000) / 1000;
+          const timeRec = Math.round(sim.elapsedTime * 100) / 100;
+
+          state.trials.push({
+            valvePct: sim.valvePct,
+            h1: h1Rec,
+            h2: h2Rec,
+            tankRise: riseRec,
+            time: timeRec
+          });
+
+          // Reset tank after saving so student can adjust valve for next trial
+          sim.collecting = false;
+          sim.collectionDone = false;
+          sim.tankRise = 0;
+          sim.elapsedTime = 0;
+
+          saveState();
+          renderStep3Controls();
+          renderTrialsTable();
+          renderChrome();
+        });
+
+        // Initialize flow particles
+        for (let i = 0; i < 65; i++) {
+          sim.particles.push({
+            u: Math.random(), // normalized longitudinal position 0..1 along pipe
+            vOffset: (Math.random() - 0.5) * 0.72
+          });
+        }
+      }
+
+      function renderStep3Controls() {
+        const c = state.config;
+        const fluidName = c.rhoM === 13600 ? 'Mercury' : (c.rhoM === 1590 ? 'CCl₄' : `ρₘ=${c.rhoM}`);
+        document.getElementById('sim-bench-subtitle').textContent =
+          `Inlet d₁ = ${c.d1_mm} mm · Throat d₂ = ${c.d2_mm} mm · ${fluidName} Manometer · T = ${c.tempC}°C`;
+
+        const btnPump = document.getElementById('btn-pump-toggle');
+        btnPump.textContent = sim.pumpOn ? 'Stop Pump' : 'Start Pump';
+        btnPump.className = sim.pumpOn ? 'btn btn-danger' : 'btn btn-primary';
+
+        const pumpLbl = document.getElementById('sim-pump-label');
+        pumpLbl.textContent = sim.pumpOn ? '● Pump RUNNING' : '● Pump OFF';
+        pumpLbl.style.color = sim.pumpOn ? 'var(--success)' : 'var(--ink-muted)';
+
+        const btnDye = document.getElementById('btn-dye-toggle');
+        btnDye.textContent = sim.dyeOn ? 'Inject Dye: ON' : 'Inject Dye: OFF';
+        btnDye.className = sim.dyeOn ? 'btn btn-accent' : 'btn';
+
+        document.getElementById('sim-valve-slider').value = sim.valvePct;
+        document.getElementById('sim-valve-readout').textContent =
+          sim.valvePct === 0 ? '0 % (Closed)' : `${sim.valvePct} %`;
+
+        const phys = computeInstantPhysics(sim.valvePct, sim.pumpOn, sim.trialNoiseSeed);
+        const regEl = document.getElementById('sim-regime-label');
+        if (!sim.pumpOn || sim.valvePct === 0) {
+          regEl.textContent = 'Static (No Flow)';
+          regEl.style.color = 'var(--ink-muted)';
+        } else {
+          regEl.textContent = `${phys.regime} Flow`;
+          regEl.style.color = phys.regime === 'Turbulent' ? 'var(--cobalt)' : (phys.regime === 'Laminar' ? 'var(--success)' : 'var(--warning)');
+        }
+
+        document.getElementById('live-h1').innerHTML = `${sim.h1Disp.toFixed(1)}<span class="metric-unit">mm</span>`;
+        document.getElementById('live-h2').innerHTML = `${sim.h2Disp.toFixed(1)}<span class="metric-unit">mm</span>`;
+        const dx = Math.max(0, sim.h2Disp - sim.h1Disp);
+        document.getElementById('live-x').innerHTML = `${dx.toFixed(1)}<span class="metric-unit">mm</span>`;
+        document.getElementById('live-re').innerHTML = `${Math.round(phys.Re1).toLocaleString()}<span class="metric-unit">—</span>`;
+
+        document.getElementById('live-tank-target').textContent = `Target: ${c.targetH.toFixed(3)} m`;
+        document.getElementById('live-rise').innerHTML = `${sim.tankRise.toFixed(3)}<span class="metric-unit">m</span>`;
+        document.getElementById('live-time').innerHTML = `${sim.elapsedTime.toFixed(2)}<span class="metric-unit">s</span>`;
+
+        // Buttons availability
+        const canCollect = sim.pumpOn && sim.valvePct >= 15 && !sim.collecting && !phys.overflowWarning && !phys.cavitationWarning;
+        document.getElementById('btn-collect-start').disabled = !canCollect;
+        document.getElementById('btn-collect-stop').disabled = !sim.collecting;
+        document.getElementById('btn-tank-drain').disabled = sim.tankRise <= 0 && !sim.collecting;
+
+        const duplicateValve = state.trials.some((t) => Math.abs(t.valvePct - sim.valvePct) < 4);
+        const steadySettled = Math.abs(sim.h2Disp - phys.h2) < 1.8 && Math.abs(sim.h1Disp - phys.h1) < 1.8;
+
+        const canRecord = sim.pumpOn &&
+          sim.valvePct >= 15 &&
+          sim.collectionDone &&
+          sim.tankRise >= 0.025 &&
+          sim.elapsedTime > 0.2 &&
+          steadySettled &&
+          !phys.overflowWarning &&
+          !phys.cavitationWarning &&
+          state.trials.length < 6;
+
+        document.getElementById('btn-record-trial').disabled = !canRecord;
+        document.getElementById('trial-counter-badge').textContent = `${state.trials.length} / 5 Saved`;
+
+        // Warnings & Guidance
+        const warnBox = document.getElementById('sim-warning-banner');
+        const warnText = document.getElementById('sim-warning-text');
+        const hintEl = document.getElementById('record-hint');
+
+        if (phys.cavitationWarning) {
+          warnBox.style.display = 'flex';
+          warnBox.className = 'status-box error';
+          warnText.textContent = 'Cavitation Warning: Throat pressure head dropped below safe limit. Reduce valve opening or throat ratio.';
+        } else if (phys.overflowWarning) {
+          warnBox.style.display = 'flex';
+          warnBox.className = 'status-box error';
+          warnText.textContent = 'Manometer Scale Overflow: Differential deflection exceeds U-tube scale (0–420 mm). Reduce valve opening or use Mercury.';
+        } else if (sim.pumpOn && sim.valvePct > 0 && sim.valvePct < 15) {
+          warnBox.style.display = 'flex';
+          warnBox.className = 'status-box warning';
+          warnText.textContent = 'Valve opening below 15% yields negligible manometer deflection. Increase valve opening to ≥ 15% for accurate measurement.';
+        } else if (sim.pumpOn && sim.valvePct >= 15 && duplicateValve) {
+          warnBox.style.display = 'flex';
+          warnBox.className = 'status-box warning';
+          warnText.textContent = `A trial near ${sim.valvePct}% valve opening is already recorded. Shift the valve by at least ±5% to span the flow range.`;
+        } else {
+          warnBox.style.display = 'none';
+        }
+
+        if (state.trials.length >= 6) {
+          hintEl.textContent = 'Maximum 6 trials recorded. Proceed to Step 4 or delete a trial below to repeat.';
+        } else if (!sim.pumpOn) {
+          hintEl.textContent = 'Step 1: Click Start Pump to pressurize the hydraulic circuit.';
+        } else if (sim.valvePct < 15) {
+          hintEl.textContent = 'Step 2: Adjust the Control Valve slider to at least 15% opening.';
+        } else if (!steadySettled) {
+          hintEl.textContent = 'Wait ~1 second for the U-tube manometer columns to stabilize.';
+        } else if (sim.collecting) {
+          hintEl.textContent = `Collecting water in measuring tank… Wait until target rise (${c.targetH.toFixed(3)} m) or click Stop.`;
+        } else if (!sim.collectionDone) {
+          hintEl.textContent = 'Step 3: Click Start Collection to divert flow into the measuring tank and start the stopwatch.';
+        } else {
+          hintEl.textContent = 'Collection complete! Click Record Trial to save this experimental reading.';
+        }
+      }
+
+      function renderTrialsTable() {
+        const tbody = document.getElementById('trials-tbody');
+        const analyzed = getAllAnalyzedTrials();
+        document.getElementById('step3-progress-text').textContent =
+          `${analyzed.length} of 3 minimum trials recorded${analyzed.length >= 3 ? ' (Ready for Step 4)' : ''}`;
+
+        if (analyzed.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="10" class="text-left" style="text-align:center;color:var(--ink-muted);padding:18px;">No trials recorded yet. Start the pump and run your first trial above.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = analyzed.map((t, i) => `
+          <tr class="${t.isOutlier ? 'row-warning' : ''}">
+            <td>${t.trialNo}</td>
+            <td>${t.valvePct}%</td>
+            <td>${t.h1.toFixed(1)}</td>
+            <td>${t.h2.toFixed(1)}</td>
+            <td>${t.x_mm.toFixed(1)}</td>
+            <td>${t.tankRise.toFixed(3)}</td>
+            <td>${t.time.toFixed(2)}</td>
+            <td>${(t.Q_act * 1000).toFixed(3)}</td>
+            <td><strong>${t.Cd.toFixed(4)}</strong></td>
+            <td class="no-print">
+              <button type="button" class="btn btn-sm delete-trial-btn" data-index="${i}">Delete</button>
+            </td>
+          </tr>
+        `).join('');
+
+        tbody.querySelectorAll('.delete-trial-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.index, 10);
+            state.trials.splice(idx, 1);
+            if (state.selectedCalcTrialIndex >= state.trials.length) {
+              state.selectedCalcTrialIndex = Math.max(0, state.trials.length - 1);
+            }
+            saveState();
+            renderTrialsTable();
+            renderStep3Controls();
+            renderChrome();
+          });
+        });
+      }
+
+      // ================= CANVAS SIMULATION LOOP =================
+      function updateSimulation(dtSec) {
+        const phys = computeInstantPhysics(sim.valvePct, sim.pumpOn, sim.trialNoiseSeed);
+
+        // Smoothly damp manometer columns toward target h1, h2
+        const damp = 1 - Math.exp(-dtSec * 6.5);
+        sim.h1Disp += (phys.h1 - sim.h1Disp) * damp;
+        sim.h2Disp += (phys.h2 - sim.h2Disp) * damp;
+
+        // Pump impeller rotation
+        if (sim.pumpOn) {
+          sim.impellerAngle = (sim.impellerAngle + dtSec * 12) % (Math.PI * 2);
+        }
+
+        sim.wavePhase = (sim.wavePhase + dtSec * 4.5) % (Math.PI * 2);
+
+        // Tank collection & stopwatch
+        if (sim.collecting && sim.pumpOn && phys.Q_act > 0) {
+          const simDt = dtSec * sim.speed;
+          const drv = getDerivedParams();
+          sim.elapsedTime += simDt;
+          sim.tankRise += (phys.Q_act / drv.At) * simDt;
+
+          if (sim.autoStop && sim.tankRise >= state.config.targetH) {
+            // Exact physical time corresponding to targetH
+            sim.tankRise = state.config.targetH;
+            sim.elapsedTime = (drv.At * state.config.targetH) / phys.Q_act;
+            sim.collecting = false;
+            sim.collectionDone = true;
+            renderStep3Controls();
+          } else if (sim.tankRise >= 0.30) {
+            // Tank full safety stop
+            sim.tankRise = 0.30;
+            sim.collecting = false;
+            sim.collectionDone = true;
+            renderStep3Controls();
+          }
+        }
+
+        // Update flow particles speed proportional to local velocity (continuity: V(x) ~ 1/D(x)^2)
+        if (sim.pumpOn && phys.Q_act > 0) {
+          const baseSpeed = 0.10 + (phys.V1 / 2.2) * 0.25;
+          for (const p of sim.particles) {
+            const localScale = localVelocityFactor(p.u);
+            p.u += baseSpeed * localScale * dtSec * Math.min(sim.speed, 2.5);
+            if (p.u > 1) p.u -= 1;
+          }
+          if (sim.dyeOn) {
+            sim.dyePoints.push({ u: 0.02, jitter: 0 });
+            if (sim.dyePoints.length > 90) sim.dyePoints.shift();
+            for (const dp of sim.dyePoints) {
+              const localScale = localVelocityFactor(dp.u);
+              dp.u += baseSpeed * localScale * dtSec * Math.min(sim.speed, 2.5);
+              if (phys.Re1 > 3000) {
+                dp.jitter = (Math.sin(dp.u * 45 + sim.wavePhase * 3) * (dp.u > 0.35 ? 6 : 2.5));
+              } else {
+                dp.jitter = Math.sin(dp.u * 12) * 0.6;
+              }
+            }
+            sim.dyePoints = sim.dyePoints.filter((d) => d.u <= 0.99);
+          }
+        }
+
+        // Update live readouts if Step 3 is visible
+        if (state.currentStep === 3) {
+          document.getElementById('live-h1').innerHTML = `${sim.h1Disp.toFixed(1)}<span class="metric-unit">mm</span>`;
+          document.getElementById('live-h2').innerHTML = `${sim.h2Disp.toFixed(1)}<span class="metric-unit">mm</span>`;
+          document.getElementById('live-x').innerHTML = `${Math.max(0, sim.h2Disp - sim.h1Disp).toFixed(1)}<span class="metric-unit">mm</span>`;
+          document.getElementById('live-rise').innerHTML = `${sim.tankRise.toFixed(3)}<span class="metric-unit">m</span>`;
+          document.getElementById('live-time').innerHTML = `${sim.elapsedTime.toFixed(2)}<span class="metric-unit">s</span>`;
+        }
+      }
+
+      function localVelocityFactor(u) {
+        // Pipe layout along normalized u in [0, 1]:
+        // 0..0.30 inlet (d1), 0.30..0.42 convergent, 0.42..0.49 throat (d2), 0.49..0.72 divergent, 0.72..1.0 outlet (d1)
+        const beta = state.config.d2_mm / state.config.d1_mm;
+        const throatMult = Math.min(5.0, 1 / (beta * beta));
+        if (u < 0.30) return 1;
+        if (u < 0.42) {
+          const t = (u - 0.30) / 0.12;
+          return 1 + (throatMult - 1) * t;
+        }
+        if (u < 0.49) return throatMult;
+        if (u < 0.72) {
+          const t = (u - 0.49) / 0.23;
+          return throatMult - (throatMult - 1) * t;
+        }
+        return 1;
+      }
+
+      function pipeRadiusAt(u, baseR) {
+        const beta = state.config.d2_mm / state.config.d1_mm;
+        const throatR = baseR * Math.max(0.32, beta);
+        if (u < 0.30) return baseR;
+        if (u < 0.42) {
+          const t = (u - 0.30) / 0.12;
+          return baseR - (baseR - throatR) * t;
+        }
+        if (u < 0.49) return throatR;
+        if (u < 0.72) {
+          const t = (u - 0.49) / 0.23;
+          return throatR + (baseR - throatR) * t;
+        }
+        return baseR;
+      }
+
+      function drawSimCanvas() {
+        const canvas = document.getElementById('sim-canvas');
+        if (!canvas || state.currentStep !== 3) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        const phys = computeInstantPhysics(sim.valvePct, sim.pumpOn, sim.trialNoiseSeed);
+        const c = state.config;
+
+        // Background grid subtle
+        ctx.strokeStyle = '#F1F5F9';
+        ctx.lineWidth = 1;
+        for (let gx = 0; gx < W; gx += 38) {
+          ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+        }
+        for (let gy = 0; gy < H; gy += 38) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+        }
+
+        // Lab bench floor
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillRect(20, 434, W - 40, 12);
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(20, 434, W - 40, 12);
+
+        // 1. Sump Tank & Centrifugal Pump
+        ctx.fillStyle = '#EFF6FF';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.fillRect(34, 340, 110, 94);
+        ctx.strokeRect(34, 340, 110, 94);
+        ctx.fillStyle = '#0EA5E9';
+        ctx.globalAlpha = 0.65;
+        ctx.fillRect(36, 370, 106, 62);
+        ctx.globalAlpha = 1;
+
+        // Suction pipe & delivery riser
+        ctx.fillStyle = sim.pumpOn ? '#38BDF8' : '#CBD5E1';
+        ctx.strokeStyle = '#334155';
+        ctx.fillRect(82, 260, 14, 115);
+        ctx.strokeRect(82, 260, 14, 115);
+
+        ctx.fillRect(82, 102, 16, 158);
+        ctx.strokeRect(82, 102, 16, 158);
+
+        // Pump casing
+        ctx.beginPath();
+        ctx.arc(89, 250, 24, 0, Math.PI * 2);
+        ctx.fillStyle = sim.pumpOn ? '#DBEAFE' : '#E2E8F0';
+        ctx.fill();
+        ctx.strokeStyle = '#0F294A';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Pump impeller blades
+        ctx.save();
+        ctx.translate(89, 250);
+        ctx.rotate(sim.impellerAngle);
+        ctx.strokeStyle = sim.pumpOn ? '#1D4ED8' : '#475569';
+        ctx.lineWidth = 3;
+        for (let b = 0; b < 4; b++) {
+          ctx.rotate(Math.PI / 2);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(15, 4);
+          ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(sim.pumpOn ? 'PUMP ON' : 'PUMP OFF', 89, 290);
+
+        // 2. Horizontal Venturimeter Pipe (x = 98 to 560, yCenter = 112)
+        const pipeX0 = 98;
+        const pipeLen = 450;
+        const pipeY = 112;
+        const baseR = 20;
+
+        // Draw Venturi body path
+        ctx.beginPath();
+        const steps = 80;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          const px = pipeX0 + u * pipeLen;
+          const r = pipeRadiusAt(u, baseR);
+          if (i === 0) ctx.moveTo(px, pipeY - r);
+          else ctx.lineTo(px, pipeY - r);
+        }
+        for (let i = steps; i >= 0; i--) {
+          const u = i / steps;
+          const px = pipeX0 + u * pipeLen;
+          const r = pipeRadiusAt(u, baseR);
+          ctx.lineTo(px, pipeY + r);
+        }
+        ctx.closePath();
+        ctx.fillStyle = sim.pumpOn ? '#BAE6FD' : '#E2E8F0';
+        ctx.fill();
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Flow particles inside Venturimeter
+        if (sim.pumpOn && phys.Q_act > 0) {
+          ctx.fillStyle = '#0369A1';
+          for (const p of sim.particles) {
+            const px = pipeX0 + p.u * pipeLen;
+            const r = pipeRadiusAt(p.u, baseR) - 3;
+            const py = pipeY + p.vOffset * r;
+            ctx.beginPath();
+            ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Dye streakline
+          if (sim.dyeOn && sim.dyePoints.length > 1) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#DC2626';
+            ctx.lineWidth = phys.Re1 > 3000 ? 2.4 : 2.0;
+            sim.dyePoints.forEach((dp, idx) => {
+              const px = pipeX0 + dp.u * pipeLen;
+              const maxR = pipeRadiusAt(dp.u, baseR) - 4;
+              const py = pipeY + Math.max(-maxR, Math.min(maxR, dp.jitter));
+              if (idx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.stroke();
+          }
+        }
+
+        // Control Valve at u = 0.14 (x = 161)
+        const vx = pipeX0 + 0.14 * pipeLen;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0F294A';
+        ctx.lineWidth = 2;
+        ctx.fillRect(vx - 11, pipeY - 26, 22, 52);
+        ctx.strokeRect(vx - 11, pipeY - 26, 22, 52);
+        // Gate position: lifts up as valvePct increases
+        const gateLift = (sim.valvePct / 100) * 32;
+        ctx.fillStyle = '#DC2626';
+        ctx.fillRect(vx - 4, pipeY - 18 - gateLift, 8, 36);
+        ctx.strokeStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.moveTo(vx, pipeY - 26);
+        ctx.lineTo(vx, pipeY - 48 - gateLift * 0.35);
+        ctx.stroke();
+        ctx.fillStyle = '#DC2626';
+        ctx.fillRect(vx - 16, pipeY - 52 - gateLift * 0.35, 32, 6);
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText(`Valve ${sim.valvePct}%`, vx, pipeY - 62);
+
+        // Pressure Piezometer Head Indicators at Inlet (1) & Throat (2)
+        const tap1X = pipeX0 + 0.27 * pipeLen; // Inlet tap
+        const tap2X = pipeX0 + 0.455 * pipeLen; // Throat tap
+        const tap3X = pipeX0 + 0.78 * pipeLen; // Outlet tap
+
+        // Labels above Venturimeter
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 11px sans-serif';
+        ctx.fillText('1. Inlet', tap1X, 74);
+        ctx.fillText('2. Throat', tap2X, 74);
+        ctx.fillText('3. Outlet', tap3X, 74);
+
+        // Live head indicators if running
+        if (sim.pumpOn && phys.Q_act > 0) {
+          ctx.fillStyle = '#0284C7';
+          ctx.font = '600 11px monospace';
+          ctx.fillText(`V₁=${phys.V1.toFixed(2)}m/s`, tap1X, 58);
+          ctx.fillText(`V₂=${phys.V2.toFixed(2)}m/s`, tap2X, 58);
+        }
+
+        // 3. U-Tube Differential Manometer
+        const manoBoxX = 215;
+        const manoBoxY = 185;
+        const manoBoxW = 148;
+        const manoBoxH = 225;
+
+        // Pressure tap tubes from tap1 and tap2 to manometer limbs
+        const leftLimbX = manoBoxX + 42;
+        const rightLimbX = manoBoxX + 106;
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = 3;
+        // Tap 1 -> left limb
+        ctx.beginPath();
+        ctx.moveTo(tap1X, pipeY + baseR);
+        ctx.lineTo(tap1X, 168);
+        ctx.lineTo(leftLimbX, 168);
+        ctx.lineTo(leftLimbX, manoBoxY + 18);
+        ctx.stroke();
+        // Tap 2 -> right limb
+        ctx.beginPath();
+        ctx.moveTo(tap2X, pipeY + pipeRadiusAt(0.455, baseR));
+        ctx.lineTo(tap2X, 168);
+        ctx.lineTo(rightLimbX, 168);
+        ctx.lineTo(rightLimbX, manoBoxY + 18);
+        ctx.stroke();
+
+        // Manometer Backing Board
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.8;
+        ctx.fillRect(manoBoxX, manoBoxY, manoBoxW, manoBoxH);
+        ctx.strokeRect(manoBoxX, manoBoxY, manoBoxW, manoBoxH);
+
+        // Scale ticks (0 mm at bottom y=385, 400 mm at top y=205 => 180px for 400mm => 0.45 px/mm)
+        const scaleBottomY = 385;
+        const scalePxPerMm = 0.45;
+        ctx.strokeStyle = '#94A3B8';
+        ctx.fillStyle = '#64748B';
+        ctx.font = '10px monospace';
+        ctx.textAlign = 'center';
+        for (let mm = 0; mm <= 400; mm += 50) {
+          const ty = scaleBottomY - mm * scalePxPerMm;
+          ctx.lineWidth = mm % 100 === 0 ? 1.2 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(manoBoxX + 64, ty);
+          ctx.lineTo(manoBoxX + 84, ty);
+          ctx.stroke();
+          if (mm % 100 === 0) {
+            ctx.fillText(String(mm), manoBoxX + 74, ty - 3);
+          }
+        }
+
+        // U-Tube glass path
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 12;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(leftLimbX, manoBoxY + 18);
+        ctx.lineTo(leftLimbX, scaleBottomY);
+        ctx.arc(manoBoxX + 74, scaleBottomY, 32, Math.PI, 0, true);
+        ctx.lineTo(rightLimbX, manoBoxY + 18);
+        ctx.stroke();
+
+        // Water above mercury in tubes
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.moveTo(leftLimbX, manoBoxY + 18);
+        ctx.lineTo(leftLimbX, scaleBottomY);
+        ctx.arc(manoBoxX + 74, scaleBottomY, 32, Math.PI, 0, true);
+        ctx.lineTo(rightLimbX, manoBoxY + 18);
+        ctx.stroke();
+
+        // Manometric fluid columns (Mercury = dark metallic slate, CCl4 = amber-violet tint)
+        const h1Y = scaleBottomY - Math.max(0, Math.min(400, sim.h1Disp)) * scalePxPerMm;
+        const h2Y = scaleBottomY - Math.max(0, Math.min(400, sim.h2Disp)) * scalePxPerMm;
+        ctx.strokeStyle = c.rhoM >= 10000 ? '#475569' : '#B45309';
+        ctx.lineWidth = 8;
+        ctx.lineCap = 'butt';
+        ctx.beginPath();
+        ctx.moveTo(leftLimbX, h1Y);
+        ctx.lineTo(leftLimbX, scaleBottomY);
+        ctx.arc(manoBoxX + 74, scaleBottomY, 32, Math.PI, 0, true);
+        ctx.lineTo(rightLimbX, h2Y);
+        ctx.stroke();
+
+        // Meniscus markers & values
+        ctx.fillStyle = '#0F294A';
+        ctx.font = '600 10.5px monospace';
+        ctx.textAlign = 'right';
+        ctx.fillText(`h₁:${sim.h1Disp.toFixed(0)}`, leftLimbX - 10, h1Y + 4);
+        ctx.textAlign = 'left';
+        ctx.fillText(`h₂:${sim.h2Disp.toFixed(0)}`, rightLimbX + 10, h2Y + 4);
+
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Manometer (Δx=${Math.max(0, sim.h2Disp - sim.h1Disp).toFixed(1)} mm)`, manoBoxX + 74, 427);
+
+        // 4. Outlet pipe, Diverter & Measuring Tank
+        ctx.fillStyle = sim.pumpOn ? '#38BDF8' : '#CBD5E1';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.fillRect(548, 102, 48, 20);
+        ctx.strokeRect(548, 102, 48, 20);
+        ctx.fillRect(576, 102, 20, 74);
+        ctx.strokeRect(576, 102, 20, 74);
+
+        // Falling stream when pump is running
+        if (sim.pumpOn && phys.Q_act > 0) {
+          ctx.fillStyle = '#0EA5E9';
+          if (sim.collecting) {
+            // Diverted into measuring tank
+            ctx.fillRect(580, 176, 12, 60);
+          } else {
+            // Bypassed back to sump return
+            ctx.beginPath();
+            ctx.moveTo(586, 176);
+            ctx.quadraticCurveTo(548, 210, 534, 260);
+            ctx.lineTo(544, 260);
+            ctx.quadraticCurveTo(558, 215, 592, 176);
+            ctx.fill();
+            ctx.fillStyle = '#64748B';
+            ctx.font = '10px sans-serif';
+            ctx.textAlign = 'right';
+            ctx.fillText('Bypass to Sump', 555, 225);
+          }
+        }
+
+        // Diverter spout
+        ctx.save();
+        ctx.translate(586, 180);
+        ctx.rotate(sim.collecting ? 0.15 : -0.45);
+        ctx.fillStyle = '#64748B';
+        ctx.fillRect(-10, -4, 20, 22);
+        ctx.restore();
+
+        // Measuring Tank
+        const tankX = 486;
+        const tankY = 236;
+        const tankW = 216;
+        const tankH = 198;
+
+        ctx.fillStyle = '#F8FAFC';
+        ctx.strokeStyle = '#1E293B';
+        ctx.lineWidth = 2;
+        ctx.fillRect(tankX, tankY, tankW, tankH);
+        ctx.strokeRect(tankX, tankY, tankW, tankH);
+
+        // Water level inside tank (max height 0.30 m mapped to 176 px)
+        const maxTankMeters = 0.30;
+        const waterPx = Math.min(tankH - 12, (sim.tankRise / maxTankMeters) * (tankH - 16));
+        if (waterPx > 0.5) {
+          const waterTop = tankY + tankH - waterPx;
+          ctx.fillStyle = 'rgba(14, 165, 233, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(tankX + 2, tankY + tankH - 2);
+          ctx.lineTo(tankX + 2, waterTop);
+          for (let wx = 0; wx <= tankW - 4; wx += 12) {
+            const ripple = sim.collecting ? Math.sin(wx * 0.08 + sim.wavePhase) * 2.2 : 0;
+            ctx.lineTo(tankX + 2 + wx, waterTop + ripple);
+          }
+          ctx.lineTo(tankX + tankW - 2, tankY + tankH - 2);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Target rise line inside tank & gauge glass
+        const targetPx = (c.targetH / maxTankMeters) * (tankH - 16);
+        const targetY = tankY + tankH - targetPx;
+        ctx.strokeStyle = '#DC2626';
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tankX + 4, targetY);
+        ctx.lineTo(tankX + tankW + 24, targetY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#DC2626';
+        ctx.font = '600 10.5px monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`h_t=${c.targetH.toFixed(2)}m`, tankX + 6, targetY - 4);
+
+        // External Piezometer Gauge Glass
+        const gx = tankX + tankW + 10;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(gx, tankY + 12, 12, tankH - 16);
+        ctx.strokeRect(gx, tankY + 12, 12, tankH - 16);
+        if (waterPx > 0.5) {
+          ctx.fillStyle = '#0284C7';
+          ctx.fillRect(gx + 2, tankY + tankH - waterPx, 8, waterPx - 4);
+        }
+
+        // Tank title & stopwatch badge inside tank header
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '700 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`Measuring Tank (${c.tankL.toFixed(2)}m × ${c.tankW.toFixed(2)}m)`, tankX + tankW / 2, tankY + 18);
+
+        ctx.fillStyle = sim.collecting ? '#1D4ED8' : '#334155';
+        ctx.font = '700 13px monospace';
+        ctx.fillText(`t = ${sim.elapsedTime.toFixed(2)} s  |  h = ${sim.tankRise.toFixed(3)} m`, tankX + tankW / 2, tankY + 38);
+      }
+
+      function animLoop(ts) {
+        if (sim.lastFrameTs === null) sim.lastFrameTs = ts;
+        const dt = Math.min(0.05, (ts - sim.lastFrameTs) / 1000);
+        sim.lastFrameTs = ts;
+        updateSimulation(dt);
+        drawSimCanvas();
+        requestAnimationFrame(animLoop);
+      }
+
+      // ================= STEP 4: CALCULATIONS & INTERACTIVE GRAPH =================
+      let chartHitPoints = [];
+
+      function renderStep4() {
+        const analyzed = getAllAnalyzedTrials();
+        const drv = getDerivedParams();
+        const c = state.config;
+
+        // Observation Table
+        const tbody = document.getElementById('obs-tbody');
+        if (analyzed.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="15" class="text-left" style="text-align:center;padding:18px;">No trials recorded.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = analyzed.map((t) => `
+          <tr class="${t.isOutlier ? 'row-warning' : ''}">
+            <td>${t.trialNo}</td>
+            <td>${t.h1.toFixed(1)}</td>
+            <td>${t.h2.toFixed(1)}</td>
+            <td>${t.x_m.toFixed(4)}</td>
+            <td>${t.H.toFixed(4)}</td>
+            <td>${t.sqrtH.toFixed(4)}</td>
+            <td>${t.tankRise.toFixed(3)}</td>
+            <td>${t.time.toFixed(2)}</td>
+            <td>${(t.Q_act * 1000).toFixed(4)}</td>
+            <td>${(t.Q_th * 1000).toFixed(4)}</td>
+            <td>${t.V2.toFixed(3)}</td>
+            <td>${Math.round(t.Re1).toLocaleString()}</td>
+            <td class="text-left">${t.regime}</td>
+            <td>${t.hf.toFixed(4)}</td>
+            <td><strong>${t.Cd.toFixed(4)}</strong>${t.isOutlier ? ' ▲' : ''}</td>
+          </tr>
+        `).join('');
+
+        const meanCd = analyzed.reduce((acc, r) => acc + r.Cd, 0) / analyzed.length;
+        document.getElementById('obs-mean-cd').textContent = `Mean C_d: ${meanCd.toFixed(4)}`;
+
+        // Trial selector for step-by-step calculation
+        const sel = document.getElementById('calc-trial-select');
+        sel.innerHTML = analyzed.map((t, i) => `<option value="${i}">Trial ${t.trialNo} (Valve ${t.valvePct}%)</option>`).join('');
+        if (state.selectedCalcTrialIndex >= analyzed.length) state.selectedCalcTrialIndex = 0;
+        sel.value = String(state.selectedCalcTrialIndex);
+
+        const t = analyzed[state.selectedCalcTrialIndex];
+        const calcContainer = document.getElementById('calc-steps-container');
+        calcContainer.innerHTML = `
+          <div class="calc-card">
+            <div class="calc-card-title">1. Venturimeter Geometry &amp; Constant (K)</div>
+            <div class="calc-line">A₁ = π·d₁²/4 = π·(${drv.d1.toFixed(4)})²/4 = ${drv.A1.toExponential(4)} m²</div>
+            <div class="calc-line">A₂ = π·d₂²/4 = π·(${drv.d2.toFixed(4)})²/4 = ${drv.A2.toExponential(4)} m²</div>
+            <div class="calc-line">K = A₁·A₂ / √(A₁² − A₂²)</div>
+            <div class="calc-result">K = ${drv.K.toExponential(4)} m²</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-title">2. Differential Pressure Head (H)</div>
+            <div class="calc-line">x = (h₂ − h₁)/1000 = (${t.h2.toFixed(1)} − ${t.h1.toFixed(1)})/1000 = ${t.x_m.toFixed(4)} m</div>
+            <div class="calc-line">H = x · [(ρₘ / ρ_w) − 1] = ${t.x_m.toFixed(4)} · [(${c.rhoM} / ${drv.rho.toFixed(1)}) − 1]</div>
+            <div class="calc-result">H = ${t.H.toFixed(4)} m of water (√H = ${t.sqrtH.toFixed(4)} m¹/²)</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-title">3. Theoretical Discharge (Q_th)</div>
+            <div class="calc-line">Q_th = K · √(2 · g · H)</div>
+            <div class="calc-line">Q_th = ${drv.K.toExponential(4)} · √(2 · 9.81 · ${t.H.toFixed(4)})</div>
+            <div class="calc-result">Q_th = ${t.Q_th.toExponential(4)} m³/s (${(t.Q_th * 1000).toFixed(4)} L/s)</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-title">4. Actual Discharge (Q_act)</div>
+            <div class="calc-line">A_t = L_t · W_t = ${c.tankL.toFixed(2)} · ${c.tankW.toFixed(2)} = ${drv.At.toFixed(4)} m²</div>
+            <div class="calc-line">Q_act = (A_t · h) / t = (${drv.At.toFixed(4)} · ${t.tankRise.toFixed(3)}) / ${t.time.toFixed(2)}</div>
+            <div class="calc-result">Q_act = ${t.Q_act.toExponential(4)} m³/s (${(t.Q_act * 1000).toFixed(4)} L/s)</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-title">5. Coefficient of Discharge (C_d)</div>
+            <div class="calc-line">C_d = Q_act / Q_th = ${(t.Q_act * 1000).toFixed(4)} / ${(t.Q_th * 1000).toFixed(4)}</div>
+            <div class="calc-line">Permanent Head Loss h_f = (1 − C_d²)·H = ${t.hf.toFixed(4)} m</div>
+            <div class="calc-result" style="color:${t.isOutlier ? 'var(--warning)' : 'var(--cobalt)'};">C_d = ${t.Cd.toFixed(4)} ${t.isOutlier ? '(Outlier — Check Timing)' : '(Within Expected Range)'}</div>
+          </div>
+          <div class="calc-card">
+            <div class="calc-card-title">6. Velocities &amp; Reynolds Number (Re₁)</div>
+            <div class="calc-line">V₁ = Q_act / A₁ = ${t.V1.toFixed(3)} m/s  |  V₂ = Q_act / A₂ = ${t.V2.toFixed(3)} m/s</div>
+            <div class="calc-line">Re₁ = (V₁ · d₁) / ν = (${t.V1.toFixed(3)} · ${drv.d1.toFixed(4)}) / ${drv.nu.toExponential(3)}</div>
+            <div class="calc-result">Re₁ = ${Math.round(t.Re1).toLocaleString()} (${t.regime} Flow)</div>
+          </div>
+        `;
+
+        document.querySelectorAll('.graph-tab-btn').forEach((b) => {
+          b.classList.toggle('active', b.dataset.graph === state.activeGraph);
+        });
+        renderGraphCanvas(document.getElementById('analysis-chart'), state.activeGraph, analyzed);
+      }
+
+      function initStep4() {
+        document.getElementById('calc-trial-select').addEventListener('change', (e) => {
+          state.selectedCalcTrialIndex = parseInt(e.target.value, 10) || 0;
+          saveState();
+          renderStep4();
+        });
+
+        document.querySelectorAll('.graph-tab-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeGraph = btn.dataset.graph;
+            document.querySelectorAll('.graph-tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+            saveState();
+            renderStep4();
+          });
+        });
+
+        const chartCanvas = document.getElementById('analysis-chart');
+        const tooltip = document.getElementById('chart-tooltip');
+
+        chartCanvas.addEventListener('mousemove', (e) => {
+          const rect = chartCanvas.getBoundingClientRect();
+          const scaleX = chartCanvas.width / rect.width;
+          const scaleY = chartCanvas.height / rect.height;
+          const mx = (e.clientX - rect.left) * scaleX;
+          const my = (e.clientY - rect.top) * scaleY;
+
+          let nearest = null;
+          let minDist = 18;
+          for (const hp of chartHitPoints) {
+            const d = Math.hypot(mx - hp.px, my - hp.py);
+            if (d < minDist) {
+              minDist = d;
+              nearest = hp;
+            }
+          }
+
+          if (nearest) {
+            tooltip.style.display = 'block';
+            tooltip.innerHTML = nearest.label;
+            const leftPct = Math.min(72, Math.max(4, ((nearest.px / chartCanvas.width) * 100)));
+            const topPct = Math.max(4, ((nearest.py / chartCanvas.height) * 100) - 16);
+            tooltip.style.left = `${leftPct}%`;
+            tooltip.style.top = `${topPct}%`;
+          } else {
+            tooltip.style.display = 'none';
+          }
+        });
+
+        chartCanvas.addEventListener('mouseleave', () => {
+          tooltip.style.display = 'none';
+        });
+      }
+
+      function renderGraphCanvas(canvas, graphMode, analyzed, isReportSnapshot = false) {
+        if (!canvas || analyzed.length === 0) return;
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, W, H);
+
+        const pad = { left: 76, right: 32, top: 38, bottom: 56 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        let xLabel = '', yLabel = '', title = '';
+        let ptsPrimary = [];
+        let ptsSecondary = [];
+        let regInfo = null;
+
+        const drv = getDerivedParams();
+
+        if (graphMode === 'q_vs_sqrth') {
+          title = 'Actual Discharge (Q_act) & Theoretical Discharge (Q_th) vs √H';
+          xLabel = '√H  (m¹/²)';
+          yLabel = 'Discharge Q  (×10⁻³ m³/s)';
+          ptsPrimary = analyzed.map((t) => ({
+            x: t.sqrtH,
+            y: t.Q_act * 1000,
+            trialNo: t.trialNo,
+            label: `Trial ${t.trialNo}<br>√H = ${t.sqrtH.toFixed(4)} m¹/²<br>Q_act = ${(t.Q_act * 1000).toFixed(4)}×10⁻³ m³/s`
+          }));
+          ptsSecondary = analyzed.map((t) => ({
+            x: t.sqrtH,
+            y: t.Q_th * 1000,
+            trialNo: t.trialNo,
+            label: `Trial ${t.trialNo} (Theoretical)<br>√H = ${t.sqrtH.toFixed(4)} m¹/²<br>Q_th = ${(t.Q_th * 1000).toFixed(4)}×10⁻³ m³/s`
+          }));
+          regInfo = linearRegression(ptsPrimary);
+        } else if (graphMode === 'cd_vs_re') {
+          title = 'Coefficient of Discharge (C_d) vs Inlet Reynolds Number (Re₁)';
+          xLabel = 'Inlet Reynolds Number (Re₁)';
+          yLabel = 'Coefficient of Discharge (C_d)';
+          ptsPrimary = analyzed.map((t) => ({
+            x: t.Re1,
+            y: t.Cd,
+            trialNo: t.trialNo,
+            label: `Trial ${t.trialNo}<br>Re₁ = ${Math.round(t.Re1).toLocaleString()}<br>C_d = ${t.Cd.toFixed(4)}`
+          }));
+        } else {
+          title = 'Experimental Discharge (Q_act) vs Theoretical Discharge (Q_th)';
+          xLabel = 'Theoretical Discharge Q_th  (×10⁻³ m³/s)';
+          yLabel = 'Actual Discharge Q_act  (×10⁻³ m³/s)';
+          ptsPrimary = analyzed.map((t) => ({
+            x: t.Q_th * 1000,
+            y: t.Q_act * 1000,
+            trialNo: t.trialNo,
+            label: `Trial ${t.trialNo}<br>Q_th = ${(t.Q_th * 1000).toFixed(4)}×10⁻³<br>Q_act = ${(t.Q_act * 1000).toFixed(4)}×10⁻³`
+          }));
+          regInfo = linearRegression(ptsPrimary);
+        }
+
+        const allPts = [...ptsPrimary, ...ptsSecondary];
+        let xMin = Math.min(...allPts.map((p) => p.x));
+        let xMax = Math.max(...allPts.map((p) => p.x));
+        let yMin = Math.min(...allPts.map((p) => p.y));
+        let yMax = Math.max(...allPts.map((p) => p.y));
+
+        if (graphMode === 'cd_vs_re') {
+          yMin = Math.min(0.88, yMin - 0.02);
+          yMax = Math.max(1.02, yMax + 0.02);
+          xMin = Math.max(0, xMin * 0.85);
+          xMax = xMax * 1.08;
+        } else {
+          xMin = 0;
+          yMin = 0;
+          xMax = xMax * 1.12 || 1;
+          yMax = Math.max(xMax, yMax) * 1.12 || 1;
+          if (graphMode === 'q_vs_sqrth') {
+            yMax = Math.max(...allPts.map((p) => p.y)) * 1.15 || 1;
+          }
+        }
+
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin || 1)) * plotW;
+        const mapY = (y) => pad.top + plotH - ((y - yMin) / (yMax - yMin || 1)) * plotH;
+
+        // Gridlines & ticks
+        ctx.strokeStyle = '#E2E8F0';
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px monospace';
+        const ticks = 5;
+        for (let i = 0; i <= ticks; i++) {
+          const frac = i / ticks;
+          const yVal = yMin + frac * (yMax - yMin);
+          const py = mapY(yVal);
+          ctx.beginPath();
+          ctx.moveTo(pad.left, py);
+          ctx.lineTo(pad.left + plotW, py);
+          ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.fillText(graphMode === 'cd_vs_re' ? yVal.toFixed(3) : yVal.toFixed(2), pad.left - 8, py + 4);
+
+          const xVal = xMin + frac * (xMax - xMin);
+          const px = mapX(xVal);
+          ctx.beginPath();
+          ctx.moveTo(px, pad.top);
+          ctx.lineTo(px, pad.top + plotH);
+          ctx.stroke();
+          ctx.textAlign = 'center';
+          ctx.fillText(graphMode === 'cd_vs_re' ? Math.round(xVal).toLocaleString() : xVal.toFixed(2), px, pad.top + plotH + 18);
+        }
+
+        // Axes
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // Title & Axis Labels
+        ctx.fillStyle = '#0F294A';
+        ctx.font = '700 13.5px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(title, pad.left, 22);
+
+        ctx.fillStyle = '#334155';
+        ctx.font = '600 12px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(xLabel, pad.left + plotW / 2, H - 12);
+
+        ctx.save();
+        ctx.translate(18, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillText(yLabel, 0, 0);
+        ctx.restore();
+
+        // Reference / Best-fit lines
+        if (graphMode === 'q_vs_sqrth') {
+          // Theoretical line Q_th = K*sqrt(2g)*1000 * sqrtH
+          const slopeTh = drv.K * Math.sqrt(2 * G) * 1000;
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(mapX(0), mapY(0));
+          ctx.lineTo(mapX(xMax), mapY(slopeTh * xMax));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Regression best-fit line for Q_act
+          if (regInfo && ptsPrimary.length >= 2) {
+            ctx.strokeStyle = '#1D4ED8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(mapX(xMin), mapY(regInfo.m * xMin + regInfo.b));
+            ctx.lineTo(mapX(xMax), mapY(regInfo.m * xMax + regInfo.b));
+            ctx.stroke();
+          }
+        } else if (graphMode === 'qact_vs_qth') {
+          // Ideal 45-degree line (Cd = 1.0)
+          const idealMax = Math.min(xMax, yMax);
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          ctx.moveTo(mapX(0), mapY(0));
+          ctx.lineTo(mapX(idealMax), mapY(idealMax));
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (regInfo && ptsPrimary.length >= 2) {
+            ctx.strokeStyle = '#1D4ED8';
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(mapX(xMin), mapY(regInfo.m * xMin + regInfo.b));
+            ctx.lineTo(mapX(xMax), mapY(regInfo.m * xMax + regInfo.b));
+            ctx.stroke();
+          }
+        } else if (graphMode === 'cd_vs_re') {
+          // Connect sorted Cd points
+          const sorted = [...ptsPrimary].sort((a, b) => a.x - b.x);
+          ctx.strokeStyle = '#1D4ED8';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          sorted.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(mapX(p.x), mapY(p.y));
+            else ctx.lineTo(mapX(p.x), mapY(p.y));
+          });
+          ctx.stroke();
+        }
+
+        // Plot Points
+        const newHits = [];
+        for (const p of ptsSecondary) {
+          const px = mapX(p.x);
+          const py = mapY(p.y);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.strokeStyle = '#64748B';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.rect(px - 4.5, py - 4.5, 9, 9);
+          ctx.fill();
+          ctx.stroke();
+          newHits.push({ px, py, label: p.label });
+        }
+
+        for (const p of ptsPrimary) {
+          const px = mapX(p.x);
+          const py = mapY(p.y);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(px, py, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0F172A';
+          ctx.font = '600 10.5px monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(`T${p.trialNo}`, px + 8, py - 5);
+          newHits.push({ px, py, label: p.label });
+        }
+
+        if (!isReportSnapshot) {
+          chartHitPoints = newHits;
+        }
+
+        // Legend in top-right of plot
+        const lx = pad.left + plotW - 210;
+        const ly = pad.top + 14;
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+        ctx.strokeStyle = '#CBD5E1';
+        ctx.lineWidth = 1;
+        ctx.fillRect(lx, ly, 200, graphMode === 'cd_vs_re' ? 32 : 52);
+        ctx.strokeRect(lx, ly, 200, graphMode === 'cd_vs_re' ? 32 : 52);
+
+        ctx.fillStyle = '#1D4ED8';
+        ctx.beginPath(); ctx.arc(lx + 14, ly + 16, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0F172A';
+        ctx.font = '11.5px sans-serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(graphMode === 'cd_vs_re' ? 'Measured C_d (Trials)' : 'Measured Q_act (Best Fit)', lx + 26, ly + 20);
+
+        if (graphMode !== 'cd_vs_re') {
+          ctx.strokeStyle = '#64748B';
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath(); ctx.moveTo(lx + 8, ly + 36); ctx.lineTo(lx + 22, ly + 36); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#475569';
+          ctx.fillText(graphMode === 'q_vs_sqrth' ? 'Theoretical Q_th (Ideal)' : 'Ideal Line (C_d = 1.00)', lx + 26, ly + 40);
+        }
+
+        // Update interpretation text when rendering Step 4 main chart
+        if (!isReportSnapshot) {
+          const interpEl = document.getElementById('graph-interp-text');
+          if (graphMode === 'q_vs_sqrth' && regInfo) {
+            const slopeTh = drv.K * Math.sqrt(2 * G) * 1000;
+            const graphicalCd = slopeTh > 0 ? regInfo.m / slopeTh : 0;
+            interpEl.textContent =
+              `Linear regression yields slope m = ${regInfo.m.toFixed(4)}×10⁻³ m⁵/²/s (R² = ${regInfo.r2.toFixed(4)}). Dividing by theoretical slope K√(2g) = ${slopeTh.toFixed(4)}×10⁻³ gives graphical C_d = ${graphicalCd.toFixed(4)}, confirming Q_act ∝ √H.`;
+          } else if (graphMode === 'cd_vs_re') {
+            const minRe = Math.round(Math.min(...analyzed.map((t) => t.Re1))).toLocaleString();
+            const maxRe = Math.round(Math.max(...analyzed.map((t) => t.Re1))).toLocaleString();
+            interpEl.textContent =
+              `Across Re₁ from ${minRe} to ${maxRe}, C_d stabilizes as viscous boundary-layer friction diminishes relative to inertial forces in turbulent pipe flow.`;
+          } else if (regInfo) {
+            interpEl.textContent =
+              `Best-fit slope Q_act / Q_th = ${regInfo.m.toFixed(4)} (R² = ${regInfo.r2.toFixed(4)}) lies just below the dashed 45° ideal line, reflecting small irreversible viscous and diffuser losses.`;
+          }
+        }
+      }
+
+      // ================= STEP 5: VIVA-VOCE, REPORT, CSV & PRINT =================
+      function initStep5() {
+        document.getElementById('btn-submit-viva').addEventListener('click', () => {
+          const unanswered = VIVA_QUESTIONS.filter((q) => state.vivaAnswers[q.id] === undefined);
+          const fb = document.getElementById('viva-feedback-banner');
+          if (unanswered.length > 0) {
+            fb.style.display = 'flex';
+            fb.className = 'status-box warning';
+            document.getElementById('viva-feedback-glyph').textContent = '▲';
+            document.getElementById('viva-feedback-text').textContent = `Please answer all 4 viva questions before submitting (${unanswered.length} remaining).`;
+            return;
+          }
+          state.vivaSubmitted = true;
+          saveState();
+          renderStep5();
+          renderChrome();
+        });
+
+        document.getElementById('btn-download-csv').addEventListener('click', downloadCSV);
+        document.getElementById('btn-print-report').addEventListener('click', () => {
+          // Ensure report canvas is fresh before print
+          const analyzed = getAllAnalyzedTrials();
+          renderGraphCanvas(document.getElementById('report-graph-canvas'), 'q_vs_sqrth', analyzed, true);
+          window.print();
+        });
+
+        const resetBtn5 = document.getElementById('btn-reset-experiment-step5');
+        resetBtn5.addEventListener('click', () => {
+          if (resetBtn5.dataset.armed === '1') {
+            resetBtn5.dataset.armed = '0';
+            resetBtn5.textContent = 'Reset Experiment';
+            resetExperimentFull();
+          } else {
+            resetBtn5.dataset.armed = '1';
+            resetBtn5.textContent = 'Click Again to Confirm Reset';
+            setTimeout(() => {
+              if (resetBtn5.dataset.armed === '1') {
+                resetBtn5.dataset.armed = '0';
+                resetBtn5.textContent = 'Reset Experiment';
+              }
+            }, 4000);
+          }
+        });
+      }
+
+      function renderStep5() {
+        const vivaContainer = document.getElementById('viva-container');
+        vivaContainer.innerHTML = VIVA_QUESTIONS.map((q) => {
+          const selected = state.vivaAnswers[q.id];
+          return `
+            <div class="viva-card">
+              <div class="viva-question">${q.prompt}</div>
+              <div class="viva-options">
+                ${q.options.map((opt, idx) => {
+                  let cls = 'viva-option';
+                  if (state.vivaSubmitted) {
+                    if (idx === q.correct) cls += ' correct';
+                    else if (selected === idx && idx !== q.correct) cls += ' incorrect';
+                  }
+                  return `
+                    <label class="${cls}">
+                      <input type="radio" name="${q.id}" value="${idx}" ${selected === idx ? 'checked' : ''} ${state.vivaSubmitted ? 'disabled' : ''} />
+                      <span>${opt}</span>
+                    </label>
+                  `;
+                }).join('')}
+              </div>
+              ${state.vivaSubmitted ? `
+                <div class="status-box ${selected === q.correct ? 'nominal' : 'error'}">
+                  <span class="status-glyph">${selected === q.correct ? '✓' : '✖'}</span>
+                  <span><strong>${selected === q.correct ? 'Correct:' : 'Incorrect:'}</strong> ${q.explanation}</span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+
+        vivaContainer.querySelectorAll('input[type="radio"]').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            state.vivaAnswers[inp.name] = parseInt(inp.value, 10);
+            saveState();
+          });
+        });
+
+        const btnSubmit = document.getElementById('btn-submit-viva');
+        const scoreBadge = document.getElementById('viva-score-badge');
+        const fb = document.getElementById('viva-feedback-banner');
+
+        let vivaScore = 0;
+        for (const q of VIVA_QUESTIONS) {
+          if (state.vivaAnswers[q.id] === q.correct) vivaScore++;
+        }
+
+        if (state.vivaSubmitted) {
+          btnSubmit.disabled = true;
+          btnSubmit.textContent = 'Viva Submitted';
+          const pct = Math.round((vivaScore / VIVA_QUESTIONS.length) * 100);
+          scoreBadge.textContent = `Score: ${vivaScore} / ${VIVA_QUESTIONS.length} (${pct}%)`;
+          scoreBadge.style.color = vivaScore >= 3 ? 'var(--success)' : 'var(--warning)';
+          fb.style.display = 'flex';
+          fb.className = vivaScore >= 3 ? 'status-box nominal' : 'status-box warning';
+          document.getElementById('viva-feedback-glyph').textContent = vivaScore >= 3 ? '✓' : '▲';
+          document.getElementById('viva-feedback-text').textContent =
+            vivaScore === 4
+              ? 'Excellent performance (4/4). You demonstrated thorough mastery of Venturimeter hydraulics.'
+              : `Completed with ${vivaScore}/4 (${pct}%). Review the explanations above for any missed concepts.`;
+        } else {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = 'Submit Viva Answers';
+          scoreBadge.textContent = 'Not Submitted';
+          scoreBadge.style.color = 'var(--navy)';
+          fb.style.display = 'none';
+        }
+
+        // Populate Academic Lab Report
+        const c = state.config;
+        const drv = getDerivedParams();
+        const analyzed = getAllAnalyzedTrials();
+
+        document.getElementById('rpt-date').textContent = `Date: ${new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}`;
+        document.getElementById('rpt-student-name').textContent = state.student.name || '—';
+        document.getElementById('rpt-student-roll').textContent = state.student.roll || '—';
+        document.getElementById('rpt-student-batch').textContent = state.student.batch || '—';
+        document.getElementById('rpt-viva-score').textContent = state.vivaSubmitted ? `${vivaScore} / 4 (${Math.round(vivaScore * 25)}%)` : 'Pending';
+
+        const manoLabel = c.rhoM === 13600 ? 'Mercury (13,600 kg/m³)' : `Heavy Fluid (${c.rhoM} kg/m³)`;
+        document.getElementById('rpt-apparatus-summary').textContent =
+          `Horizontal Venturimeter (Inlet diameter d₁ = ${c.d1_mm} mm, Throat diameter d₂ = ${c.d2_mm} mm, Area ratio β = ${drv.beta.toFixed(3)}, Venturi constant K = ${drv.K.toExponential(4)} m²), Centrifugal pump supply bench (Head = ${c.supplyHead.toFixed(1)} m), U-tube differential manometer filled with ${manoLabel}, Calibrated measuring tank (${c.tankL.toFixed(2)} m × ${c.tankW.toFixed(2)} m, A_t = ${drv.At.toFixed(4)} m²), Water at T = ${c.tempC}°C (ρ_w = ${drv.rho.toFixed(2)} kg/m³, ν = ${drv.nu.toExponential(3)} m²/s), and Digital Stopwatch.`;
+
+        document.getElementById('rpt-obs-tbody').innerHTML = analyzed.map((t) => `
+          <tr>
+            <td>${t.trialNo}</td>
+            <td>${t.h1.toFixed(1)}</td>
+            <td>${t.h2.toFixed(1)}</td>
+            <td>${t.x_m.toFixed(4)}</td>
+            <td>${t.H.toFixed(4)}</td>
+            <td>${t.sqrtH.toFixed(4)}</td>
+            <td>${t.tankRise.toFixed(3)}</td>
+            <td>${t.time.toFixed(2)}</td>
+            <td>${(t.Q_act * 1000).toFixed(4)}</td>
+            <td>${(t.Q_th * 1000).toFixed(4)}</td>
+            <td>${Math.round(t.Re1).toLocaleString()}</td>
+            <td>${t.hf.toFixed(4)}</td>
+            <td><strong>${t.Cd.toFixed(4)}</strong></td>
+          </tr>
+        `).join('');
+
+        if (analyzed.length > 0) {
+          const rep = analyzed[0];
+          document.getElementById('rpt-sample-calc').textContent =
+`Sample Calculation (Trial 1 — Valve Opening ${rep.valvePct}%):
+1. Venturi Constant:  K = (A₁·A₂) / √(A₁² − A₂²) = ${drv.K.toExponential(4)} m²
+2. Manometer Deflection:  x = (${rep.h2.toFixed(1)} − ${rep.h1.toFixed(1)}) / 1000 = ${rep.x_m.toFixed(4)} m
+3. Differential Head:  H = x · [(ρₘ / ρ_w) − 1] = ${rep.x_m.toFixed(4)} · [(${c.rhoM} / ${drv.rho.toFixed(1)}) − 1] = ${rep.H.toFixed(4)} m of water
+4. Theoretical Discharge:  Q_th = K · √(2·g·H) = ${drv.K.toExponential(4)} · √(2 · 9.81 · ${rep.H.toFixed(4)}) = ${rep.Q_th.toExponential(4)} m³/s
+5. Actual Discharge:  Q_act = (A_t · h) / t = (${drv.At.toFixed(4)} · ${rep.tankRise.toFixed(3)}) / ${rep.time.toFixed(2)} = ${rep.Q_act.toExponential(4)} m³/s
+6. Coefficient of Discharge:  C_d = Q_act / Q_th = ${rep.Cd.toFixed(4)}
+7. Inlet Reynolds Number:  Re₁ = (V₁ · d₁) / ν = ${Math.round(rep.Re1).toLocaleString()} (${rep.regime} Flow)`;
+
+          const meanCd = analyzed.reduce((a, b) => a + b.Cd, 0) / analyzed.length;
+          const reg = linearRegression(analyzed.map((t) => ({ x: t.sqrtH, y: t.Q_act * 1000 })));
+          const slopeTh = drv.K * Math.sqrt(2 * G) * 1000;
+          const graphCd = slopeTh > 0 ? reg.m / slopeTh : meanCd;
+          const minRe = Math.round(Math.min(...analyzed.map((t) => t.Re1))).toLocaleString();
+          const maxRe = Math.round(Math.max(...analyzed.map((t) => t.Re1))).toLocaleString();
+
+          document.getElementById('rpt-final-result').textContent =
+            `Experimental Mean Coefficient of Discharge (C_d) = ${meanCd.toFixed(4)} | Graphical C_d from Q_act vs √H slope = ${graphCd.toFixed(4)} (R² = ${reg.r2.toFixed(4)}) | Inlet Reynolds Number Range: ${minRe} to ${maxRe}.`;
+
+          document.getElementById('rpt-discussion').textContent =
+            `Across ${analyzed.length} steady-state trials, actual discharge increased linearly with √H (R² = ${reg.r2.toFixed(4)}), confirming Bernoulli's prediction for a horizontal Venturimeter. The experimentally obtained mean C_d of ${meanCd.toFixed(4)} agrees closely with the standard classical Venturimeter range (0.94–0.99), demonstrating efficient static pressure recovery in the ${c.d2_mm}/${c.d1_mm} mm convergent-divergent geometry with minor viscous head loss h_f ranging from ${Math.min(...analyzed.map((t) => t.hf)).toFixed(4)} m to ${Math.max(...analyzed.map((t) => t.hf)).toFixed(4)} m.`;
+
+          renderGraphCanvas(document.getElementById('report-graph-canvas'), 'q_vs_sqrth', analyzed, true);
+        }
+      }
+
+      function downloadCSV() {
+        const analyzed = getAllAnalyzedTrials();
+        if (analyzed.length === 0) return;
+        const c = state.config;
+        const drv = getDerivedParams();
+        const meanCd = analyzed.reduce((a, b) => a + b.Cd, 0) / analyzed.length;
+
+        const lines = [
+          ['Civil & Hydraulics Engineering Virtual Laboratory - Flow through Venturimeter'],
+          ['Student Name', state.student.name, 'Roll No', state.student.roll, 'Batch', state.student.batch],
+          ['Inlet d1 (mm)', c.d1_mm, 'Throat d2 (mm)', c.d2_mm, 'Water Temp (C)', c.tempC, 'Manometer Density (kg/m3)', c.rhoM],
+          ['Tank Area (m2)', drv.At.toFixed(4), 'Venturi Constant K (m2)', drv.K.toExponential(5), 'Water Density (kg/m3)', drv.rho.toFixed(2)],
+          [],
+          ['Trial', 'Valve (%)', 'h1 (mm)', 'h2 (mm)', 'x (m)', 'H (m)', 'sqrt(H) (m^0.5)', 'Tank Rise h (m)', 'Time t (s)', 'Q_act (m3/s)', 'Q_th (m3/s)', 'V2 (m/s)', 'Re1', 'Flow Regime', 'Head Loss hf (m)', 'Cd']
+        ];
+
+        for (const t of analyzed) {
+          lines.push([
+            t.trialNo,
+            t.valvePct,
+            t.h1.toFixed(1),
+            t.h2.toFixed(1),
+            t.x_m.toFixed(4),
+            t.H.toFixed(4),
+            t.sqrtH.toFixed(4),
+            t.tankRise.toFixed(3),
+            t.time.toFixed(2),
+            t.Q_act.toExponential(5),
+            t.Q_th.toExponential(5),
+            t.V2.toFixed(4),
+            Math.round(t.Re1),
+            t.regime,
+            t.hf.toFixed(4),
+            t.Cd.toFixed(4)
+          ]);
+        }
+
+        lines.push([]);
+        lines.push(['Mean Coefficient of Discharge (Cd)', meanCd.toFixed(4)]);
+
+        const csvContent = lines.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `venturimeter_lab_${(state.student.roll || 'report').replace(/[^a-zA-Z0-9_-]/g, '_')}.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+
+      // ================= CHROME, SIDEBAR & RESET =================
+      function resetExperimentFull() {
+        localStorage.removeItem(STORAGE_KEY);
+        const keptStudent = { ...state.student };
+        state = createInitialState();
+        state.student = keptStudent;
+        sim.pumpOn = false;
+        sim.valvePct = 0;
+        sim.dyeOn = false;
+        sim.collecting = false;
+        sim.collectionDone = false;
+        sim.tankRise = 0;
+        sim.elapsedTime = 0;
+        sim.h1Disp = state.config.r0_mm;
+        sim.h2Disp = state.config.r0_mm;
+        saveState();
+        renderAll();
+      }
+
+      function renderChrome() {
+        const comp = getCompletion();
+        const maxStep = maxUnlockedStep();
+        let doneCount = 0;
+        for (let s = 1; s <= 5; s++) if (comp[s]) doneCount++;
+
+        for (let s = 1; s <= 5; s++) {
+          const btn = document.getElementById(`nav-step-${s}`);
+          const statusEl = document.getElementById(`status-step-${s}`);
+          const viewEl = document.getElementById(`step-${s}`);
+
+          btn.classList.toggle('active', state.currentStep === s);
+          btn.classList.toggle('completed', Boolean(comp[s]));
+          btn.disabled = s > maxStep;
+
+          if (comp[s]) statusEl.textContent = 'Completed';
+          else if (s === state.currentStep) statusEl.textContent = 'In progress';
+          else if (s <= maxStep) statusEl.textContent = 'Unlocked';
+          else statusEl.textContent = 'Locked';
+
+          viewEl.classList.toggle('active', state.currentStep === s);
+        }
+
+        // Bottom navigation
+        els.btnPrev.disabled = state.currentStep <= 1;
+        if (state.currentStep >= 5) {
+          els.btnNext.style.display = 'none';
+        } else {
+          els.btnNext.style.display = 'inline-flex';
+          const canAdvance = Boolean(comp[state.currentStep]) && state.currentStep < 5;
+          els.btnNext.disabled = !canAdvance;
+          els.btnNext.textContent = state.currentStep === 2 ? 'Start Experiment →' : 'Next Step →';
+        }
+
+        els.footerProgressText.textContent = `Step ${state.currentStep} of 5 · ${doneCount} / 5 Completed`;
+        els.footerProgressFill.style.width = `${(state.currentStep / 5) * 100}%`;
+
+        // Sidebar summary
+        els.sideInspected.textContent = `${state.inspectedParts.length} / ${APPARATUS_PARTS.length}`;
+        els.sideCal.textContent = comp[2] ? 'Verified' : 'Pending';
+        els.sideCal.style.color = comp[2] ? 'var(--success)' : 'var(--ink)';
+        els.sideTrials.textContent = `${state.trials.length} / 5`;
+
+        const analyzed = getAllAnalyzedTrials();
+        if (analyzed.length > 0) {
+          const meanCd = analyzed.reduce((a, b) => a + b.Cd, 0) / analyzed.length;
+          els.sideCd.textContent = meanCd.toFixed(4);
+        } else {
+          els.sideCd.textContent = '—';
+        }
+
+        if (state.vivaSubmitted) {
+          const score = VIVA_QUESTIONS.filter((q) => state.vivaAnswers[q.id] === q.correct).length;
+          els.sideViva.textContent = `${score} / 4`;
+        } else {
+          els.sideViva.textContent = 'Pending';
+        }
+      }
+
+      function initChrome() {
+        // Student info inputs
+        els.studentName.value = state.student.name;
+        els.studentRoll.value = state.student.roll;
+        els.studentBatch.value = state.student.batch;
+
+        const syncStudent = () => {
+          state.student.name = els.studentName.value;
+          state.student.roll = els.studentRoll.value;
+          state.student.batch = els.studentBatch.value;
+          saveState();
+          if (state.currentStep === 5) renderStep5();
+        };
+        els.studentName.addEventListener('input', syncStudent);
+        els.studentRoll.addEventListener('input', syncStudent);
+        els.studentBatch.addEventListener('input', syncStudent);
+
+        // Sidebar navigation
+        document.querySelectorAll('.step-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            goToStep(parseInt(btn.dataset.step, 10));
+          });
+        });
+
+        // Bottom Prev / Next
+        els.btnPrev.addEventListener('click', () => goToStep(state.currentStep - 1));
+        els.btnNext.addEventListener('click', () => goToStep(state.currentStep + 1));
+
+        // Inline Reset Confirmation (avoids window.confirm)
+        const showDefaultReset = () => {
+          els.resetConfirmWrap.innerHTML = '<button type="button" class="btn" id="btn-reset-lab">Reset</button>';
+          document.getElementById('btn-reset-lab').addEventListener('click', showConfirmReset);
+        };
+        const showConfirmReset = () => {
+          els.resetConfirmWrap.innerHTML = `
+            <span style="font-size:12.5px;color:var(--danger);font-weight:600;">Reset all progress?</span>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-confirm-reset">Yes, Reset</button>
+            <button type="button" class="btn btn-sm" id="btn-cancel-reset">Cancel</button>
+          `;
+          document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+            resetExperimentFull();
+            showDefaultReset();
+          });
+          document.getElementById('btn-cancel-reset').addEventListener('click', showDefaultReset);
+        };
+        els.btnResetLab.addEventListener('click', showConfirmReset);
+      }
+
+      function renderAll() {
+        renderChrome();
+        renderStep1();
+        renderStep2();
+        renderStep3Controls();
+        renderTrialsTable();
+        if (state.currentStep === 4) renderStep4();
+        if (state.currentStep === 5) renderStep5();
+      }
+
+      // ================= INITIALIZATION =================
+      initChrome();
+      initStep1();
+      initStep2();
+      initStep3();
+      initStep4();
+      initStep5();
+      renderAll();
+      requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>
